@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import CookieBanner from "@/components/CookieBanner";
 
 const siteUrl = "https://taxiyaa.com";
 
@@ -251,6 +252,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased min-h-screen flex flex-col bg-white text-gray-900 selection:bg-[#FAB304] selection:text-gray-900">
         {children}
+        <CookieBanner />
       </body>
     </html>
   );

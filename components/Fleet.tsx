@@ -1,153 +1,198 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Users, Briefcase, Sparkles, Check, ArrowRight, ShieldCheck, Fuel } from "lucide-react";
+import { useRef } from "react";
+import Link from "next/link";
+import { Users, Briefcase, ChevronLeft, ChevronRight, ArrowRight, Car } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 interface FleetProps {
   onOpenBookingModal?: (service?: string) => void;
 }
 
 export default function Fleet({ onOpenBookingModal }: FleetProps) {
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
 
-  const fleetOptions = [
+  // Parallax transform for full-width highway landscape backdrop
+  const bgY = useTransform(scrollYProgress, [0, 1], ["-12%", "12%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
+
+  const vehicles = [
     {
-      id: "hatchback",
       name: "Hatchback",
-      badge: "Budget Friendly",
-      models: "Maruti Swift, Hyundai Grand i10, Tata Tiago",
-      passengers: "4 Passengers",
-      luggage: "2 Bags",
-      rate: "From ₹10.5/km",
-      features: ["Chilled AC", "Clean Interiors", "Best for Solo/Couples"],
-      image: "/images/fleet_hatchback_thumb.png",
+      passengers: 4,
+      luggage: 2,
+      image: "/images/ai_vehicle_hatchback.png",
+      tag: "Best for Solo & Couples",
+      href: "/hire-car-on-rent-suv-on-rent",
     },
     {
-      id: "sedan",
-      name: "Executive Sedan",
-      badge: "Most Popular",
-      models: "Maruti Dzire, Toyota Etios, Honda Amaze",
-      passengers: "4 Passengers",
-      luggage: "3 Bags",
-      rate: "From ₹12.5/km",
-      features: ["Large Boot Space", "Pushback Comfort", "Ideal for Family Trips"],
-      image: "/images/fleet_sedan_thumb.png",
+      name: "Sedan",
+      passengers: 4,
+      luggage: 3,
+      image: "/images/ai_vehicle_sedan.png",
+      tag: "Most Popular for Families",
+      href: "/hire-car-on-rent-suv-on-rent",
     },
     {
-      id: "suv",
-      name: "Spacious SUV",
-      badge: "Family & Highway",
-      models: "Maruti Ertiga, Toyota Innova Crysta, Kia Carens",
-      passengers: "6-7 Passengers",
-      luggage: "4 Bags",
-      rate: "From ₹16.5/km",
-      features: ["Captain Seats Option", "Roof Carrier Available", "High Ground Clearance"],
-      image: "/images/fleet_suv_thumb.png",
+      name: "SUV",
+      passengers: 6,
+      luggage: 4,
+      image: "/images/ai_vehicle_suv.png",
+      tag: "Ideal for Long Road Trips",
+      href: "/hire-car-on-rent-suv-on-rent",
     },
     {
-      id: "tempo",
       name: "Tempo Traveller",
-      badge: "Group Expeditions",
-      models: "Force Traveller, 12, 17, 20 & 26 Seater VIP",
-      passengers: "12-26 Passengers",
-      luggage: "8+ Bags",
-      rate: "From ₹24/km",
-      features: ["VIP Recliner Seats", "Dedicated Chauffeur", "Ample Luggage Bay"],
-      image: "/images/fleet_tempo_thumb.png",
+      passengers: 12,
+      luggage: 8,
+      image: "/images/ai_vehicle_tempo.png",
+      tag: "Best for Large Groups",
+      href: "/hire-tempo-traveller-on-rent",
+    },
+    {
+      name: "Luxury Cars",
+      passengers: 4,
+      luggage: 3,
+      image: "/images/ai_vehicle_luxury.png",
+      tag: "Executive & VIP Travel",
+      href: "/hire-luxury-cars-luxury-suvs-luxury-vans-on-rent",
     },
   ];
 
   return (
-    <section id="fleet" className="py-16 sm:py-24 bg-white border-t border-gray-100 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      ref={sectionRef}
+      id="fleet"
+      className="relative py-20 sm:py-28 bg-[#FBFBFA] border-t border-gray-100 select-none overflow-hidden"
+    >
+      {/* 100% FULL-WIDTH VIEWPORT PARALLAX BACKGROUND GRAPHIC */}
+      <motion.div
+        style={{ y: bgY, scale: bgScale }}
+        className="absolute inset-0 -top-[20%] -bottom-[20%] w-full h-[140%] pointer-events-none z-0"
+      >
+        <img
+          src="/images/Taxiyaa Sunrise Mountain Drive.png"
+          alt="Taxiyaa Highway Fleet Route"
+          className="w-full h-full object-cover object-center opacity-35"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-white" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white" />
+      </motion.div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#FAB304]" />
-            <span>Well-Maintained Certified Fleet</span>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs font-bold mb-3 backdrop-blur-xs">
+              <Car className="w-3.5 h-3.5 text-[#FAB304]" />
+              <span>Sanitized &amp; Verified Fleet</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-950 tracking-tight leading-tight">
+              Choose the <span className="text-[#FAB304]">Right Vehicle</span>
+              <br />
+              for Your Journey
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-600 font-medium mt-1.5 max-w-lg">
+              A comprehensive selection of commercial passenger vehicles, from budget hatchbacks to 26-seater Maharaja Tempo Travellers and Volvo coaches.
+            </p>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight">
-            EXPLORE TAXIYA VEHICLE OPTIONS
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-500 font-medium">
-            Choose from a wide range of spotless, sanitized vehicles operated by professional chauffeurs.
-          </p>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/services"
+              className="text-xs font-bold text-amber-950 bg-white/95 hover:bg-amber-50 border border-amber-200 px-5 py-2.5 rounded-full transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-sm"
+            >
+              <span>View All Fleet &amp; Services</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#FAB304]" />
+            </Link>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:bg-gray-100 flex items-center justify-center text-gray-600 transition-colors cursor-pointer shadow-2xs"
+                aria-label="Previous vehicles"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:bg-gray-100 flex items-center justify-center text-gray-600 transition-colors cursor-pointer shadow-2xs"
+                aria-label="Next vehicles"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* 4 Vehicle Cards Grid in Modern 21st.dev Style */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {fleetOptions.map((v, idx) => (
+        {/* 5 Vehicle Cards in a Row */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+          {vehicles.map((v, idx) => (
             <motion.div
-              key={v.id}
+              key={idx}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.08 }}
-              whileHover={{ y: -6, transition: { duration: 0.25 } }}
-              className="bg-white rounded-2xl border border-gray-200/90 hover:border-amber-400 hover:shadow-xl transition-all p-5 flex flex-col justify-between group relative overflow-hidden shadow-xs"
+              transition={{ duration: 0.4, delay: idx * 0.07 }}
+              whileHover={{ y: -6, transition: { duration: 0.2 } }}
+              className="bg-white/92 backdrop-blur-md rounded-2xl border border-gray-200/90 shadow-2xs hover:shadow-xl hover:border-amber-400 hover:bg-white transition-all p-4 sm:p-5 flex flex-col justify-between items-center text-center group"
             >
-              {/* Top Badge */}
-              <div className="flex items-center justify-between w-full mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-                  {v.badge}
-                </span>
-                <span className="text-xs font-black text-gray-900">{v.rate}</span>
-              </div>
-
-              {/* Vehicle Image with Floating Glow */}
-              <div className="h-32 w-full flex items-center justify-center p-2 mb-2 relative">
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-amber-50/40 rounded-xl -z-10 group-hover:to-amber-100/50 transition-colors" />
+              {/* Clean White Car Studio Photograph */}
+              <Link href={v.href} className="w-full aspect-[4/3] flex items-center justify-center overflow-hidden mb-3 block">
                 <img
                   src={v.image}
-                  alt={v.name}
-                  className="max-h-full max-w-full object-contain group-hover:scale-108 transition-transform duration-500"
+                  alt={`Taxiyaa ${v.name}`}
+                  className="max-h-24 sm:max-h-28 w-auto object-contain group-hover:scale-108 transition-transform duration-300"
                 />
-              </div>
+              </Link>
 
-              {/* Details */}
-              <div className="space-y-2 mb-4 w-full">
-                <div>
-                  <h3 className="text-base font-extrabold text-gray-900 group-hover:text-amber-700 transition-colors">
-                    {v.name}
-                  </h3>
-                  <p className="text-xs text-gray-500 font-medium line-clamp-1">
-                    {v.models}
-                  </p>
-                </div>
+              {/* Title & Specs */}
+              <div className="w-full space-y-1">
+                <Link
+                  href={v.href}
+                  className="text-sm sm:text-base font-extrabold text-gray-950 group-hover:text-amber-800 transition-colors block"
+                >
+                  {v.name}
+                </Link>
 
-                {/* Capacity Badges */}
-                <div className="flex items-center justify-between py-2 border-y border-gray-100 text-xs font-semibold text-gray-700">
-                  <span className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{v.passengers}</span>
+                <div className="flex items-center justify-center gap-3 text-[11px] text-gray-500 font-semibold pt-1">
+                  <span className="flex items-center gap-1">
+                    <Users className="w-3 h-3 text-[#FAB304]" />
+                    {v.passengers}
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <Briefcase className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{v.luggage}</span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1">
+                    <Briefcase className="w-3 h-3 text-[#FAB304]" />
+                    {v.luggage} Bags
                   </span>
                 </div>
 
-                {/* Features list */}
-                <div className="space-y-1 pt-1">
-                  {v.features.map((feat, fIdx) => (
-                    <div key={fIdx} className="flex items-center gap-1.5 text-[11px] text-gray-600">
-                      <Check className="w-3 h-3 text-[#FAB304] stroke-[3] flex-shrink-0" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
+                <div className="text-[10px] text-amber-900/80 font-medium pt-1">
+                  {v.tag}
                 </div>
               </div>
 
-              {/* Full Width Golden Yellow Book Now Button */}
-              <button
-                type="button"
-                onClick={() => onOpenBookingModal?.(v.name)}
-                className="w-full btn-brand-yellow py-2.5 text-xs font-bold uppercase tracking-wider shadow-2xs hover:shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Select & Book</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {/* Action Buttons */}
+              <div className="w-full pt-3 mt-2 border-t border-gray-100 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => onOpenBookingModal?.(v.name)}
+                  className="text-[11px] font-bold text-gray-500 hover:text-gray-900 cursor-pointer"
+                >
+                  Book
+                </button>
+                <Link
+                  href={v.href}
+                  className="text-[11px] font-bold text-[#B45309] hover:text-amber-800 flex items-center gap-1 transition-colors"
+                >
+                  <span>Details</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
             </motion.div>
           ))}
         </div>

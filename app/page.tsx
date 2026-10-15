@@ -3,18 +3,13 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import LiveTrustTicker from "@/components/LiveTrustTicker";
 import FeatureHighlights from "@/components/FeatureHighlights";
-import AboutSection from "@/components/AboutSection";
-import BookingProcess from "@/components/BookingProcess";
 import Services from "@/components/Services";
-import PopularRoutes from "@/components/PopularRoutes";
 import Fleet from "@/components/Fleet";
-import WhyChooseUs from "@/components/WhyChooseUs";
-import CityCoverage from "@/components/CityCoverage";
-import FAQSection from "@/components/FAQSection";
-import TravelGuides from "@/components/TravelGuides";
-import CtaBanner from "@/components/CtaBanner";
+import VendorBanner from "@/components/VendorBanner";
+import PopularRoutes from "@/components/PopularRoutes";
+import CityHubsSection from "@/components/CityHubsSection";
+import AppSection from "@/components/AppSection";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import BookingModal from "@/components/BookingModal";
@@ -33,52 +28,37 @@ export default function Home() {
       {/* 1. Header Navigation */}
       <Navbar onOpenBookingModal={handleOpenBookingModal} />
 
-      {/* 2. Hero Section with Tabbed Booking Form & Car */}
+      {/* 2. Hero Section: "Your Journey Our Priority" with 4-tab booking console & mascot car backdrop */}
       <Hero onOpenBookingModal={handleOpenBookingModal} />
 
-      {/* 2b. Modern 21st.dev Style Infinite Trust Ticker */}
-      <LiveTrustTicker />
-
-      {/* 3. 5-Feature Highlight Strip & "Why Travel With Taxiya" 4 Stats */}
+      {/* 3. Floating Trust Strip (4 items: Verified Drivers, Transparent Pricing, Wide Range, 24/7 Support) */}
       <FeatureHighlights />
 
-      {/* 4. Spotlight Card: Explore New Places With Taxiya Cabs */}
-      <AboutSection onOpenBookingModal={handleOpenBookingModal} />
-
-      {/* 5. Booking Process in 4 Simple Steps */}
-      <BookingProcess />
-
-      {/* 6. Comprehensive Cab & Travel Services (5 Cards) */}
+      {/* 4. "Travel Your Way With Taxiyaa" (Services with mascot car graphic + 4 service cards) */}
       <Services onOpenBookingModal={handleOpenBookingModal} />
 
-      {/* 7. Popular Outstation Routes (8 Cards in 4x2 Grid) */}
-      <PopularRoutes onOpenBookingModal={handleOpenBookingModal} />
-
-      {/* 8. Explore Taxiya Vehicle Options / Fleet (4 Cards) */}
+      {/* 5. "Choose the Right Vehicle for Your Journey" (Fleet with 5 vehicle categories) */}
       <Fleet onOpenBookingModal={handleOpenBookingModal} />
 
-      {/* 9. Our Advantage with 3D Driver Mascot & Car */}
-      <WhyChooseUs />
+      {/* 6. "Are You a Cab Owner or Travel Operator?" (Vendor Panoramic Banner) */}
+      <VendorBanner onOpenBookingModal={handleOpenBookingModal} />
 
-      {/* 10. Available Across Major Cities (8 Cities Thumbnails) */}
-      <CityCoverage />
+      {/* 7. "Popular Destinations" (Dynamic tabs for Delhi NCR, Maharashtra, Pilgrimages & direct route links) */}
+      <PopularRoutes onOpenBookingModal={handleOpenBookingModal} />
 
-      {/* 11. Frequently Asked Questions & What Our Riders Say (Side-by-Side) */}
-      <FAQSection />
+      {/* 8. "Operating City Hubs" (Delhi NCR, Mumbai, Pune, Gurugram, Noida direct links) */}
+      <CityHubsSection />
 
-      {/* 12. Travel Guides & Road Trips (4 Guide Cards) */}
-      <TravelGuides />
+      {/* 9. "Book, Track & Travel with the Taxiyaa App" (Mobile app preview & mascot by lake) */}
+      <AppSection />
 
-      {/* 13. Ready For Your Next Journey CTA Banner */}
-      <CtaBanner onOpenBookingModal={handleOpenBookingModal} />
-
-      {/* 14. 5-Column Clean Footer */}
+      {/* 10. Clean Brand Footer with All Routes, Fleet Services, and DPDP Act Office Info */}
       <Footer />
 
-      {/* 15. Floating WhatsApp & Support Hotline */}
+      {/* 11. Floating WhatsApp & Support Hotline */}
       <FloatingWhatsApp onOpenBookingModal={() => handleOpenBookingModal()} />
 
-      {/* 16. Booking Modal */}
+      {/* 12. Interactive Booking Modal */}
       <BookingModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

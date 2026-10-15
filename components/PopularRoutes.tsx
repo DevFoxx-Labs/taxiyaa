@@ -2,284 +2,295 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { MapPin, Clock, ArrowRight, Zap, ShieldCheck, Compass } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Compass } from "lucide-react";
 
 interface PopularRoutesProps {
   onOpenBookingModal?: (service?: string) => void;
 }
 
 export default function PopularRoutes({ onOpenBookingModal }: PopularRoutesProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = useState<"delhi" | "mumbai" | "pilgrimage" | "hills">("delhi");
+  const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: containerRef,
+    target: sectionRef,
     offset: ["start end", "end start"],
   });
 
-  // Parallax transform for the full-width highway background
+  // Parallax transform for full-width highway/landmarks backdrop
   const bgY = useTransform(scrollYProgress, [0, 1], ["-12%", "12%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
 
-  const [activeFilter, setActiveFilter] = useState("all");
+  const routesByTab = {
+    delhi: [
+      {
+        title: "Delhi to Agra",
+        image: "/images/route_delhi_agra.png",
+        slug: "delhi-to-agra-cab",
+        distance: "230 km • 3.5 hrs",
+        fare: "₹2,499",
+      },
+      {
+        title: "Delhi to Jaipur",
+        image: "/images/route_delhi_jaipur.png",
+        slug: "delhi-to-jaipur-cab",
+        distance: "270 km • 4.0 hrs",
+        fare: "₹3,299",
+      },
+      {
+        title: "Delhi to Shimla",
+        image: "/images/ai_dest_shimla.png",
+        slug: "delhi-to-shimla-cab",
+        distance: "340 km • 7.0 hrs",
+        fare: "₹4,899",
+      },
+      {
+        title: "Delhi to Rishikesh",
+        image: "/images/ai_dest_rishikesh.png",
+        slug: "delhi-to-rishikesh-cab",
+        distance: "240 km • 4.5 hrs",
+        fare: "₹3,299",
+      },
+      {
+        title: "Delhi to Haridwar",
+        image: "/images/ai_dest_haridwar.png",
+        slug: "delhi-to-haridwar-cab",
+        distance: "215 km • 4.0 hrs",
+        fare: "₹2,999",
+      },
+    ],
+    mumbai: [
+      {
+        title: "Mumbai to Pune",
+        image: "/images/fleet/swift_dzire.jpg",
+        slug: "mumbai-to-pune-cab",
+        distance: "150 km • 3.0 hrs",
+        fare: "₹2,499",
+      },
+      {
+        title: "Mumbai to Shirdi",
+        image: "/images/shirdi_temple.jpg",
+        slug: "mumbai-to-shirdi-taxi",
+        distance: "240 km • 4.5 hrs",
+        fare: "₹3,999",
+      },
+      {
+        title: "Mumbai to Goa",
+        image: "/images/fleet/innova_crysta.jpg",
+        slug: "mumbai-to-goa-outstation",
+        distance: "580 km • 10.0 hrs",
+        fare: "₹8,999",
+      },
+      {
+        title: "Mumbai to Lonavala",
+        image: "/images/fleet/ertiga_suv.jpg",
+        slug: "mumbai-to-lonavala-cab",
+        distance: "85 km • 2.0 hrs",
+        fare: "₹1,899",
+      },
+      {
+        title: "Mumbai to Nashik",
+        image: "/images/shirdi_temple.jpg",
+        slug: "mumbai-to-nashik-taxi",
+        distance: "165 km • 3.5 hrs",
+        fare: "₹2,799",
+      },
+    ],
+    pilgrimage: [
+      {
+        title: "Char Dham Yatra",
+        image: "/images/ai_dest_haridwar.png",
+        slug: "char-dham-yatra-cab-package",
+        distance: "1,600 km • 10-12 Days",
+        fare: "Custom",
+      },
+      {
+        title: "Delhi to Haridwar",
+        image: "/images/ai_dest_haridwar.png",
+        slug: "delhi-to-haridwar-cab",
+        distance: "215 km • 4.0 hrs",
+        fare: "₹2,999",
+      },
+      {
+        title: "Mumbai to Shirdi",
+        image: "/images/shirdi_temple.jpg",
+        slug: "mumbai-to-shirdi-taxi",
+        distance: "240 km • 4.5 hrs",
+        fare: "₹3,999",
+      },
+      {
+        title: "Ashtavinayak Yatra",
+        image: "/images/shirdi_temple.jpg",
+        slug: "mumbai-to-ashtavinayak-tour",
+        distance: "650 km • 2-3 Days",
+        fare: "Custom",
+      },
+      {
+        title: "Delhi to Katra Vaishno Devi",
+        image: "/images/Golden Journey with Taxiyaa.png",
+        slug: "delhi-to-vaishno-devi-cab",
+        distance: "650 km • 11.0 hrs",
+        fare: "₹8,999",
+      },
+    ],
+    hills: [
+      {
+        title: "Delhi to Shimla",
+        image: "/images/ai_dest_shimla.png",
+        slug: "delhi-to-shimla-cab",
+        distance: "340 km • 7.0 hrs",
+        fare: "₹4,899",
+      },
+      {
+        title: "Delhi to Manali",
+        image: "/images/Scenic Mountain Road Van Adventure.png",
+        slug: "delhi-to-manali-cab",
+        distance: "530 km • 11.0 hrs",
+        fare: "₹7,499",
+      },
+      {
+        title: "Delhi to Dehradun & Mussoorie",
+        image: "/images/guide_weekend.png",
+        slug: "delhi-to-dehradun-cab",
+        distance: "250 km • 5.0 hrs",
+        fare: "₹3,499",
+      },
+      {
+        title: "Mumbai to Mahabaleshwar",
+        image: "/images/services/service_corporate.jpg",
+        slug: "mumbai-to-mahabaleshwar-cab",
+        distance: "230 km • 5.0 hrs",
+        fare: "₹3,899",
+      },
+      {
+        title: "Delhi to Jim Corbett",
+        image: "/images/Scenic Mountain Road Van Adventure.png",
+        slug: "delhi-to-jim-corbett-cab",
+        distance: "245 km • 5.0 hrs",
+        fare: "₹3,999",
+      },
+    ],
+  };
 
-  const routes = [
-    {
-      title: "Delhi → Agra",
-      from: "Delhi NCR",
-      to: "Agra (Taj Mahal)",
-      category: "north",
-      highway: "Yamuna Expressway",
-      distance: "233 km",
-      duration: "3.5 hrs",
-      price: "₹2,399",
-      savings: "Save ₹600 vs Taxi Stand",
-      slug: "delhi-to-agra-cab",
-    },
-    {
-      title: "Mumbai → Pune",
-      from: "Mumbai",
-      to: "Pune City",
-      category: "west",
-      highway: "Mumbai-Pune Expressway",
-      distance: "150 km",
-      duration: "3 hrs",
-      price: "₹2,499",
-      savings: "Toll Assistance Included",
-      slug: "mumbai-to-pune-cab",
-    },
-    {
-      title: "Bangalore → Mysore",
-      from: "Bengaluru",
-      to: "Mysore Palace",
-      category: "south",
-      highway: "Bengaluru-Mysuru Access Hwy",
-      distance: "145 km",
-      duration: "3 hrs",
-      price: "₹2,299",
-      savings: "Free Heritage City Stops",
-      slug: "bangalore-to-mysore-cab",
-    },
-    {
-      title: "Delhi → Jaipur",
-      from: "Delhi NCR",
-      to: "Jaipur (Pink City)",
-      category: "north",
-      highway: "Delhi-Jaipur Super Expressway",
-      distance: "280 km",
-      duration: "4.5 hrs",
-      price: "₹3,499",
-      savings: "Sanitized Sedan Assured",
-      slug: "delhi-to-jaipur-cab",
-    },
-    {
-      title: "Chennai → Pondicherry",
-      from: "Chennai",
-      to: "Pondicherry Beach",
-      category: "south",
-      highway: "East Coast Road (ECR)",
-      distance: "155 km",
-      duration: "3.5 hrs",
-      price: "₹3,599",
-      savings: "Scenic Coast Route",
-      slug: "chennai-to-pondicherry-cab",
-    },
-    {
-      title: "Hyderabad → Warangal",
-      from: "Hyderabad",
-      to: "Warangal Fort",
-      category: "south",
-      highway: "Hyderabad-Warangal NH 163",
-      distance: "150 km",
-      duration: "3 hrs",
-      price: "₹3,299",
-      savings: "Temple Tour Special",
-      slug: "hyderabad-to-warangal-cab",
-    },
-    {
-      title: "Kolkata → Digha",
-      from: "Kolkata",
-      to: "Digha Coast",
-      category: "east",
-      highway: "NH 116B Seaside Corridor",
-      distance: "185 km",
-      duration: "4 hrs",
-      price: "₹3,799",
-      savings: "Beachside Drop Included",
-      slug: "kolkata-to-digha-cab",
-    },
-    {
-      title: "Ahmedabad → Udaipur",
-      from: "Ahmedabad",
-      to: "Udaipur Lake City",
-      category: "west",
-      highway: "NH 48 Golden Quadrilateral",
-      distance: "260 km",
-      duration: "5 hrs",
-      price: "₹3,899",
-      savings: "Rajasthan Border Assist",
-      slug: "ahmedabad-to-udaipur-cab",
-    },
-  ];
-
-  const filterTabs = [
-    { id: "all", label: "All Popular Routes" },
-    { id: "north", label: "North India" },
-    { id: "west", label: "West India" },
-    { id: "south", label: "South Corridors" },
-  ];
-
-  const filteredRoutes =
-    activeFilter === "all"
-      ? routes
-      : routes.filter((r) => r.category === activeFilter);
+  const destinations = routesByTab[activeTab];
 
   return (
     <section
-      ref={containerRef}
+      ref={sectionRef}
       id="routes"
-      className="relative w-full py-20 sm:py-28 overflow-hidden select-none border-t border-gray-100"
+      className="relative py-20 sm:py-28 bg-[#FBFBFA] border-t border-gray-100 select-none overflow-hidden"
     >
-      {/* FULL-WIDTH PARALLAX BACKGROUND GRAPHIC */}
+      {/* 100% FULL-WIDTH VIEWPORT PARALLAX BACKGROUND GRAPHIC */}
       <motion.div
-        style={{ y: bgY }}
-        className="absolute inset-0 -top-[15%] -bottom-[15%] w-full h-[130%] pointer-events-none z-0"
+        style={{ y: bgY, scale: bgScale }}
+        className="absolute inset-0 -top-[20%] -bottom-[20%] w-full h-[140%] pointer-events-none z-0"
       >
         <img
-          src="/images/Sunny Airport Taxi Mascot Arrival.png"
-          alt="Sunny Airport Taxi Highway - Popular Routes"
-          className="w-full h-full object-cover object-center"
+          src="/images/Corporate Taxi Arrival with Friendly Mascot.png"
+          alt="Taxiyaa Highway and Iconic Heritage Backdrop"
+          className="w-full h-full object-cover object-center opacity-30"
         />
-        {/* Frosted Scrim Layer ensuring high contrast and readable text */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/96 via-white/92 to-white/96 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-white" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white" />
       </motion.div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold uppercase tracking-wider">
-              <Zap className="w-3.5 h-3.5 text-[#FAB304]" />
-              <span>Intercity Express</span>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs font-bold mb-3 backdrop-blur-xs">
+              <Compass className="w-3.5 h-3.5 text-[#FAB304]" />
+              <span>Trending Intercity Corridors</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-950 tracking-tight">
-              POPULAR OUTSTATION ROUTES
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-950 tracking-tight">
+              Popular <span className="text-[#FAB304]">Destinations</span>
             </h2>
-            <p className="text-xs sm:text-sm text-gray-600 font-medium max-w-xl">
-              Fixed transparent pricing with zero return trip penalty. Book trusted chauffeurs for all major circuits.
+            <p className="text-xs sm:text-sm text-gray-600 font-medium mt-1.5">
+              Explore India&apos;s most sought-after weekend getaways and pilgrimage corridors with zero surge pricing.
             </p>
           </div>
 
-          {/* 21st.dev Style Animated Filter Switcher */}
-          <div className="flex flex-wrap items-center bg-gray-100/90 backdrop-blur-md p-1 rounded-2xl border border-gray-200/60 shadow-xs">
-            {filterTabs.map((tab) => {
-              const isActive = activeFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveFilter(tab.id)}
-                  className={`relative px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
-                    isActive ? "text-gray-950 font-black" : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="routeTabIndicator"
-                      className="absolute inset-0 bg-[#FAB304] rounded-xl shadow-xs"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <Link
+            href="/routes"
+            className="text-xs font-bold text-amber-950 bg-white/95 hover:bg-amber-50 border border-amber-200 px-5 py-2.5 rounded-full transition-all inline-flex items-center gap-2 cursor-pointer w-fit shadow-xs hover:shadow-md"
+          >
+            <span>Browse All 29 Routes Directory</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#FAB304]" />
+          </Link>
         </div>
 
-        {/* 8 Clean Frosted Glass Route Cards (No cropped card images) */}
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <AnimatePresence mode="popLayout">
-            {filteredRoutes.map((route) => (
-              <motion.div
-                key={route.title}
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                className="glass-panel rounded-3xl border border-gray-200/90 hover:border-amber-400 hover:shadow-2xl transition-all p-5 flex flex-col justify-between group shadow-xs relative overflow-hidden"
+        {/* Tab Filters */}
+        <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-2 scrollbar-none">
+          {[
+            { id: "delhi", label: "Delhi NCR Routes" },
+            { id: "mumbai", label: "Mumbai & Maharashtra" },
+            { id: "pilgrimage", label: "Pilgrimage & Sacred" },
+            { id: "hills", label: "Hill Station Escapes" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                activeTab === tab.id
+                  ? "bg-[#FAB304] text-gray-950 shadow-xs"
+                  : "bg-white/80 border border-gray-200 text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* 5 Destination Cards Row with Direct Links */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          {destinations.map((dest, idx) => (
+            <motion.div
+              key={dest.slug}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: idx * 0.05 }}
+              whileHover={{ y: -6, transition: { duration: 0.2 } }}
+              className="bg-white/95 backdrop-blur-md rounded-2xl border border-gray-200 shadow-2xs hover:shadow-xl hover:border-amber-400 transition-all overflow-hidden flex flex-col justify-between group"
+            >
+              {/* Photo Thumbnail with Link */}
+              <Link
+                href={`/routes/${dest.slug}`}
+                className="h-32 sm:h-36 overflow-hidden bg-gray-100 relative block"
               >
-                <div>
-                  {/* Top Highway & 1-Way Tag */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[10px] font-bold text-gray-700 bg-gray-100/90 border border-gray-200/80 px-2.5 py-0.5 rounded-full line-clamp-1">
-                      {route.highway}
-                    </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-950 bg-[#FAB304] px-2 py-0.5 rounded-full shadow-2xs flex-shrink-0">
-                      1-Way
-                    </span>
-                  </div>
-
-                  {/* Route Heading */}
-                  <h3 className="text-base font-black text-gray-950 group-hover:text-amber-800 transition-colors">
-                    {route.title}
-                  </h3>
-
-                  {/* Visual Journey Points */}
-                  <div className="my-3 p-2.5 rounded-xl bg-gray-50/80 border border-gray-100 text-xs space-y-1.5">
-                    <div className="flex items-center gap-2 text-gray-700 font-semibold">
-                      <span className="w-2 h-2 rounded-full border-2 border-emerald-500 bg-white" />
-                      <span>{route.from}</span>
-                    </div>
-                    <div className="w-0.5 h-2 bg-gray-300 ml-1" />
-                    <div className="flex items-center gap-2 text-gray-900 font-bold">
-                      <span className="w-2 h-2 rounded-full bg-amber-500" />
-                      <span>{route.to}</span>
-                    </div>
-                  </div>
-
-                  {/* Distance & Duration Badges */}
-                  <div className="flex items-center justify-between text-xs text-gray-500 font-semibold py-1">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-amber-500" />
-                      {route.distance}
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-amber-500" />
-                      {route.duration}
-                    </span>
-                  </div>
-
-                  <p className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100 flex items-center gap-1 mt-2">
-                    <ShieldCheck className="w-3 h-3 text-emerald-600 flex-shrink-0" />
-                    {route.savings}
-                  </p>
+                <img
+                  src={dest.image}
+                  alt={dest.title}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[10px] font-extrabold text-amber-300">
+                  {dest.fare}
                 </div>
+              </Link>
 
-                {/* Price & Book Action */}
-                <div className="pt-4 mt-3 border-t border-gray-100 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] uppercase font-bold text-gray-400 block">
-                      All-Inclusive
-                    </span>
-                    <span className="text-lg font-black text-gray-950">
-                      {route.price}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onOpenBookingModal?.(route.title)}
-                    className="btn-brand-yellow px-4 py-2 text-xs font-bold rounded-xl shadow-2xs hover:shadow-md transition-all flex items-center gap-1 cursor-pointer"
+              {/* Card Footer: Title, Distance & Link */}
+              <div className="p-3.5 bg-white flex flex-col justify-between gap-2 border-t border-gray-100">
+                <Link
+                  href={`/routes/${dest.slug}`}
+                  className="text-xs sm:text-sm font-extrabold text-gray-950 group-hover:text-amber-800 transition-colors line-clamp-1 block"
+                >
+                  {dest.title}
+                </Link>
+                
+                <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
+                  <span>{dest.distance}</span>
+                  <Link
+                    href={`/routes/${dest.slug}`}
+                    className="w-6 h-6 rounded-full bg-[#FAB304] hover:bg-amber-400 flex items-center justify-center text-gray-950 flex-shrink-0 group-hover:scale-110 transition-transform"
+                    aria-label={`View ${dest.title}`}
                   >
-                    <span>Book</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                    <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                  </Link>
                 </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );
