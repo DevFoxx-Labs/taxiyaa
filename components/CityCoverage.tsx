@@ -1,35 +1,55 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, MapPin, Building2, Plane, Sparkles } from "lucide-react";
 
 export default function CityCoverage() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
+
   const cities = [
-    { name: "Delhi", image: "/images/city_delhi_thumb.png" },
-    { name: "Mumbai", image: "/images/city_mumbai_thumb.png" },
-    { name: "Bangalore", image: "/images/city_bangalore_thumb.png" },
-    { name: "Hyderabad", image: "/images/city_hyderabad_thumb.png" },
-    { name: "Chennai", image: "/images/city_chennai_thumb.png" },
-    { name: "Kolkata", image: "/images/city_kolkata_thumb.png" },
-    { name: "Pune", image: "/images/city_pune_thumb.png" },
-    { name: "Jaipur", image: "/images/city_jaipur_thumb.png" },
+    { name: "Delhi NCR", hub: "IGI T1/T2/T3 Hub", state: "North Hub", cabs: "1,500+ Daily Cabs" },
+    { name: "Mumbai", hub: "BOM Airport & Navi", state: "West Hub", cabs: "1,800+ Daily Cabs" },
+    { name: "Bangalore", hub: "KIA & Tech Corridor", state: "South Hub", cabs: "1,400+ Daily Cabs" },
+    { name: "Hyderabad", hub: "RGI & HITEC City", state: "South Hub", cabs: "1,100+ Daily Cabs" },
+    { name: "Chennai", hub: "MAA Airport & OMR", state: "South Hub", cabs: "950+ Daily Cabs" },
+    { name: "Kolkata", hub: "CCU & Howrah Link", state: "East Hub", cabs: "900+ Daily Cabs" },
+    { name: "Pune", hub: "Hinjawadi & Expy", state: "West Hub", cabs: "1,050+ Daily Cabs" },
+    { name: "Jaipur", hub: "Pink City & Heritage", state: "North Hub", cabs: "850+ Daily Cabs" },
   ];
 
   return (
-    <section id="cities" className="py-14 sm:py-20 bg-white border-t border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      ref={containerRef}
+      id="cities"
+      className="relative w-full py-20 sm:py-28 overflow-hidden select-none bg-[#FAF9F5] border-t border-gray-100"
+    >
+      {/* Background Dot Texture */}
+      <div className="absolute inset-0 bg-dot-pattern opacity-30 pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-1.5">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-            TAXIYA AVAILABLE ACROSS MAJOR CITIES
+        <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold uppercase tracking-wider">
+            <Building2 className="w-3.5 h-3.5 text-[#FAB304]" />
+            <span>Pan-India Mobility Network</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-950 tracking-tight">
+            TAXIYA AVAILABLE ACROSS MAJOR METROS & HUBS
           </h2>
-          <p className="text-xs sm:text-sm text-gray-500 font-medium">
-            Book cabs in 200+ cities across India.
+          <p className="text-xs sm:text-sm text-gray-600 font-medium">
+            Seamless outstation pickups, daily city rides, and airport transfers spanning 350+ cities across India.
           </p>
         </div>
 
-        {/* 8 City Cards in Horizontal Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 mb-8">
+        {/* 8 Clean Frosted Hub Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
           {cities.map((city, idx) => (
             <motion.div
               key={idx}
@@ -37,33 +57,48 @@ export default function CityCoverage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, delay: idx * 0.04 }}
-              className="bg-white rounded-xl border border-gray-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden flex flex-col group cursor-pointer text-center"
+              whileHover={{ y: -5, transition: { duration: 0.2 } }}
+              className="glass-panel p-5 rounded-3xl border border-gray-200/90 hover:border-amber-400 hover:shadow-xl transition-all flex flex-col justify-between group cursor-pointer shadow-xs relative overflow-hidden"
             >
-              <div className="h-20 sm:h-22 overflow-hidden bg-gray-100">
-                <img
-                  src={city.image}
-                  alt={city.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-              </div>
-              <div className="py-2.5 px-1 bg-white">
-                <span className="text-xs font-bold text-gray-800 group-hover:text-[#D97706] transition-colors">
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center p-2 group-hover:bg-[#FAB304] transition-colors shadow-2xs">
+                    <Building2 className="w-5 h-5 text-amber-700 group-hover:text-gray-950 transition-colors" />
+                  </div>
+                  <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                    {city.state}
+                  </span>
+                </div>
+
+                <h3 className="text-base font-extrabold text-gray-950 group-hover:text-amber-800 transition-colors">
                   {city.name}
-                </span>
+                </h3>
+                <p className="text-xs text-gray-500 font-medium flex items-center gap-1.5 mt-1">
+                  <Plane className="w-3.5 h-3.5 text-amber-500" />
+                  <span>{city.hub}</span>
+                </p>
+              </div>
+
+              <div className="pt-4 mt-3 border-t border-gray-100 flex items-center justify-between text-[11px] font-semibold text-emerald-700">
+                <span>{city.cabs}</span>
+                <span className="text-amber-600 group-hover:translate-x-1 transition-transform">Book →</span>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* View All Cities Button */}
+        {/* View All Cities Button with 21st.dev Shimmer */}
         <div className="text-center">
-          <button
-            type="button"
-            className="btn-brand-yellow px-6 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-2xs cursor-pointer"
+          <a
+            href="https://wa.me/916392767985?text=Hello%20Taxiya!%20I%20want%20to%20check%20cab%20availability%20in%20my%20city."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-brand-yellow px-8 py-3.5 text-xs sm:text-sm font-bold inline-flex items-center gap-2.5 shadow-md hover:shadow-lg transition-all cursor-pointer"
           >
-            <span>View All Cities</span>
+            <MapPin className="w-4 h-4 text-gray-900" />
+            <span>Check Availability in Your City</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </a>
         </div>
       </div>
     </section>

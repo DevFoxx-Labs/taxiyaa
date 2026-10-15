@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import LiveTrustTicker from "@/components/LiveTrustTicker";
 import FeatureHighlights from "@/components/FeatureHighlights";
 import AboutSection from "@/components/AboutSection";
 import BookingProcess from "@/components/BookingProcess";
@@ -34,6 +35,9 @@ export default function Home() {
 
       {/* 2. Hero Section with Tabbed Booking Form & Car */}
       <Hero onOpenBookingModal={handleOpenBookingModal} />
+
+      {/* 2b. Modern 21st.dev Style Infinite Trust Ticker */}
+      <LiveTrustTicker />
 
       {/* 3. 5-Feature Highlight Strip & "Why Travel With Taxiya" 4 Stats */}
       <FeatureHighlights />
