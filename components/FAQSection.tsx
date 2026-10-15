@@ -1,54 +1,65 @@
 "use client";
 
 import { useState } from "react";
+import { Plus, Minus, Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HelpCircle, ChevronDown } from "lucide-react";
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [activeReview, setActiveReview] = useState(0);
 
   const faqs = [
     {
-      category: "Pricing & Fares",
-      question: "What are the rental rates for Taxiyaa vehicles?",
+      question: "How do I book an outstation cab?",
       answer:
-        "Taxiyaa rates start at ₹12/km for economy sedans (Swift Dzire/Etios), ₹15/km for family SUVs (Ertiga), ₹18/km for Innova Crysta, ₹20-₹25/km for Tempo Travellers, ₹28/km for Force Urbania VIP vans, ₹35-₹55/km for luxury cars (Mercedes/BMW/Fortuner), and ₹30-₹45/km for executive buses. All rates feature zero surge pricing.",
+        "You can book directly via our website booking form, call our 24/7 dispatch hotline, or message us on WhatsApp. You will receive an instant booking confirmation with driver and vehicle details.",
     },
     {
-      category: "Vehicle Amenities",
-      question: "What is the difference between regular and Maharaja Tempo Travellers?",
+      question: "What is included in the fare?",
       answer:
-        "Regular Tempo Travellers feature 2x2 pushback seating. Maharaja Tempo Travellers feature exclusive 1x1 extra-wide VIP recliners with legrests, ambient LED lighting, Smart TV, individual AC vents, and onboard charging ports for maximum luxury.",
+        "Our fares include vehicle rental, fuel charges, and driver allowance. Toll charges and state taxes are clearly highlighted upfront with zero hidden costs.",
     },
     {
-      category: "Buses & Facilities",
-      question: "Do you offer luxury buses equipped with onboard washroom facilities?",
+      question: "Can I book a one-way trip?",
       answer:
-        "Yes! Taxiyaa provides 35 to 45-seater luxury tourist buses equipped with clean, sanitized onboard washroom/restroom facilities, ideal for long-distance family pilgrimage tours and overnight interstate roadtrips.",
+        "Yes, Taxiya offers dedicated one-way outstation cab drops to popular intercity routes at fixed rates. You only pay for one-way travel with no return fare penalty.",
     },
     {
-      category: "Airport Transfers",
-      question: "How do CSMIA Mumbai Airport pickups work?",
+      question: "Is there any extra charge for night travel?",
       answer:
-        "Our dispatch team tracks your flight landing status in real time. Your chauffeur meets you directly at the official arrival pickup zone at Terminal 1 (Domestic) or Terminal 2 (International) with zero delay fees.",
+        "Standard night driver allowance applies only for trips between 10:00 PM and 6:00 AM as per transport norms, transparently communicated before dispatch.",
     },
     {
-      category: "Outstation & Tolls",
-      question: "Can I book a one-way outstation cab drop from Mumbai?",
+      question: "How do I contact support?",
       answer:
-        "Yes! Taxiyaa provides fixed-fare one-way drops from Mumbai to Pune, Lonavala, Nashik, Shirdi, Goa, Surat, and Mahabaleshwar with zero hidden charges.",
+        "Our 24/7 customer support desk is accessible anytime at +91 63927 67985 / +91 88085 27577 or via WhatsApp for live tracking and immediate assistance.",
+    },
+  ];
+
+  const riderReviews = [
+    {
+      name: "Rahul Sharma",
+      trip: "Travelled Delhi to Agra",
+      avatar: "/images/reviewer_rahul.png",
+      rating: 5,
+      comment:
+        "Amazing experience with Taxiya! The cab was clean, driver was professional and the entire journey was smooth. Highly recommended for outstation travel.",
     },
     {
-      category: "Pilgrimage Tours",
-      question: "Do you offer custom pilgrimage packages like the Ashtavinayak Yatra?",
-      answer:
-        "Yes! We offer customized door-to-door packages for the Ashtavinayak 8-Ganesh Temple Circuit, Shirdi Sai Baba + Shanisingnapur, 3-Jyotirlinga tour (Trimbakeshwar, Bhimashankar, Grishneshwar), and Mahalaxmi Kolhapur.",
+      name: "Pooja Mehta",
+      trip: "Travelled Mumbai to Pune",
+      avatar: "/images/reviewer_rahul.png",
+      rating: 5,
+      comment:
+        "Booked a round trip outstation cab. Driver arrived 10 minutes early in a spotless Innova Crysta. Punctual, polite, and very safe driving on the expressway.",
     },
     {
-      category: "Corporate Contracts",
-      question: "Do you provide corporate billing and GST tax invoices?",
-      answer:
-        "Yes, all Taxiyaa corporate bookings come with detailed GST-compliant tax invoices. Established companies can also sign up for formal monthly corporate credit contracts with net 30 billing cycles.",
+      name: "Karthik Subramanian",
+      trip: "Travelled Bangalore to Mysore",
+      avatar: "/images/reviewer_rahul.png",
+      rating: 5,
+      comment:
+        "Zero surge, fixed transparent fare, and instant WhatsApp booking confirmation. Taxiya is by far the most reliable cab service for family weekend getaways.",
     },
   ];
 
@@ -57,85 +68,133 @@ export default function FAQSection() {
   };
 
   return (
-    <section id="faqs" className="py-20 bg-nova-dark border-t border-[#1e222d] relative overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute bottom-1/3 left-0 w-80 h-80 bg-[#FAB304]/5 rounded-full blur-3xl pointer-events-none" />
+    <section id="faqs" className="py-14 sm:py-20 bg-white border-t border-gray-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left Column: Frequently Asked Questions */}
+          <div className="lg:col-span-6 space-y-5">
+            <div className="flex items-center gap-3.5 mb-2">
+              <div className="w-11 h-11 rounded-full overflow-hidden border border-[#FAB304]/40 bg-amber-50 flex-shrink-0 shadow-2xs">
+                <img
+                  src="/images/Thoughtful Yellow-Accented Mascot.png"
+                  alt="Taxiyaa Help Mascot"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+                  FREQUENTLY ASKED QUESTIONS
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-500 font-medium">
+                  Get answers to common questions about Taxiya services.
+                </p>
+              </div>
+            </div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-16 space-y-3"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#13151b] border border-[#FAB304]/30 text-[#FAB304] text-xs font-black uppercase tracking-wider shadow-lg">
-            <HelpCircle className="w-4 h-4" /> FREQUENTLY ASKED QUESTIONS
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white uppercase tracking-tight">
-            EVERYTHING YOU NEED TO KNOW
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-400 font-medium">
-            Clear answers on fares, vehicle amenities, outstation rules, and booking procedures.
-          </p>
-        </motion.div>
-
-        <div className="space-y-4">
-          {faqs.map((faq, index) => {
-            const isOpen = openIndex === index;
-            return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.06 }}
-                className="card-nova overflow-hidden transition-all duration-300 border border-[#1e222d] hover:border-[#FAB304]/40"
-              >
-                <button
-                  onClick={() => toggleFAQ(index)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 focus:outline-none group"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#0b0c10] border border-[#1e222d] text-[#FAB304] text-[10px] font-black uppercase">
-                      {faq.category}
-                    </span>
-                    <h3 className="text-base font-black text-white uppercase tracking-tight group-hover:text-[#FAB304] transition-colors">
-                      {faq.question}
-                    </h3>
-                  </div>
-                  <ChevronDown
-                    className={`w-5 h-5 text-[#FAB304] flex-shrink-0 transition-transform duration-300 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-300 font-medium leading-relaxed border-t border-[#1e222d]/60 bg-[#0b0c10]/40"
+            {/* Accordion Items */}
+            <div className="border-t border-gray-100 divide-y divide-gray-100">
+              {faqs.map((faq, idx) => {
+                const isOpen = openIndex === idx;
+                return (
+                  <div key={idx} className="py-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleFAQ(idx)}
+                      className="w-full flex items-center justify-between text-left gap-4 py-1.5 focus:outline-none group cursor-pointer"
                     >
-                      {faq.answer}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
+                      <span className="text-xs sm:text-sm font-semibold text-gray-800 group-hover:text-[#D97706] transition-colors">
+                        {faq.question}
+                      </span>
+                      <span className="text-gray-400 group-hover:text-[#FAB304] transition-colors flex-shrink-0">
+                        {isOpen ? (
+                          <Minus className="w-4 h-4 text-[#FAB304]" />
+                        ) : (
+                          <Plus className="w-4 h-4" />
+                        )}
+                      </span>
+                    </button>
+
+                    <AnimatePresence>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="pt-2 pb-1 text-xs text-gray-600 leading-relaxed font-normal"
+                        >
+                          {faq.answer}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Column: What Our Riders Say */}
+          <div className="lg:col-span-6 space-y-5">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+                WHAT OUR RIDERS SAY
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
+                Trusted by thousands of happy customers.
+              </p>
+            </div>
+
+            {/* Testimonial Card */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 shadow-2xs p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={riderReviews[activeReview].avatar}
+                    alt={riderReviews[activeReview].name}
+                    className="w-12 h-12 rounded-full object-cover border border-amber-200 bg-amber-50"
+                  />
+                  <div>
+                    <h3 className="text-sm font-bold text-gray-900">
+                      {riderReviews[activeReview].name}
+                    </h3>
+                    <p className="text-xs text-gray-500 font-medium">
+                      {riderReviews[activeReview].trip}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 5 Golden Yellow Stars */}
+                <div className="flex items-center gap-0.5 text-[#FAB304]">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-[#FAB304] stroke-[#FAB304]" />
+                  ))}
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-gray-600 italic leading-relaxed pt-1">
+                &ldquo;{riderReviews[activeReview].comment}&rdquo;
+              </p>
+            </div>
+
+            {/* Pagination Indicators */}
+            <div className="flex items-center justify-center gap-2 pt-1">
+              {riderReviews.map((_, dotIdx) => (
+                <button
+                  key={dotIdx}
+                  type="button"
+                  onClick={() => setActiveReview(dotIdx)}
+                  aria-label={`Go to slide ${dotIdx + 1}`}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    activeReview === dotIdx
+                      ? "w-6 bg-[#FAB304]"
+                      : "w-2 bg-gray-300 hover:bg-gray-400"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
-
-
-
-
-
-
-

@@ -234,9 +234,9 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="scroll-smooth dark">
+    <html lang="en" className="scroll-smooth">
       <head>
-        <meta name="theme-color" content="#0b0c10" />
+        <meta name="theme-color" content="#FAB304" />
         <meta name="google-site-verification" content="TZtcnKllcjzbrVscnWV9CHHXb0cXOBih3xENMIGaWsM" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -249,7 +249,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="antialiased min-h-screen flex flex-col bg-[#0b0c10] text-slate-100 selection:bg-[#FAB304] selection:text-[#0b0c10]">
+      <body className="antialiased min-h-screen flex flex-col bg-white text-gray-900 selection:bg-[#FAB304] selection:text-gray-900">
         {children}
       </body>
     </html>

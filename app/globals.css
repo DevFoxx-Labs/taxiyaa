@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0c10;
-  --foreground: #f8fafc;
-  --color-teal: #FAB304;
-  --color-dark-bg: #0b0c10;
-  --color-card-bg: #13151b;
-  --color-card-border: #1e222d;
+  --background: #ffffff;
+  --foreground: #111827;
+  --color-brand-yellow: #FAB304;
+  --color-brand-yellow-hover: #e5a100;
+  --color-brand-dark: #111827;
+  --color-card-bg: #ffffff;
+  --color-card-border: #e5e7eb;
 }
 
 body {
@@ -18,84 +19,85 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Nova Dark Utilities */
-.bg-nova-dark {
-  background-color: #0b0c10;
-}
-
-.bg-nova-card {
-  background-color: #13151b;
-}
-
-.border-nova-card {
-  border-color: #1e222d;
-}
-
-.text-nova-neon,
-.text-nova-teal {
-  color: #FAB304;
-}
-
-.bg-nova-neon,
-.bg-nova-teal {
+/* Brand Button (.btn-brand-yellow) */
+.btn-brand-yellow {
   background-color: #FAB304;
+  color: #111827;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 4px rgba(250, 179, 4, 0.25);
 }
 
-.border-nova-neon,
-.border-nova-teal {
-  border-color: #FAB304;
+.btn-brand-yellow:hover {
+  background-color: #f0a800;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(250, 179, 4, 0.35);
 }
 
-/* Electric Teal Button (.btn-nova-neon) */
+.btn-brand-yellow:active {
+  transform: translateY(0);
+}
+
+/* Dark Button (.btn-brand-dark) */
+.btn-brand-dark {
+  background-color: #111827;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-brand-dark:hover {
+  background-color: #000000;
+  transform: translateY(-1px);
+}
+
+/* Card Styling (.card-taxiya) */
+.card-taxiya {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.card-taxiya:hover {
+  border-color: #d1d5db;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+/* Legacy utility aliases mapped to the new theme for full backward compatibility */
+.bg-nova-dark { background-color: #ffffff; }
+.bg-nova-card { background-color: #f9fafb; }
+.border-nova-card { border-color: #e5e7eb; }
+.text-nova-neon, .text-nova-teal { color: #d97706; }
+.bg-nova-neon, .bg-nova-teal { background-color: #FAB304; }
+.border-nova-neon, .border-nova-teal { border-color: #FAB304; }
 .btn-nova-neon {
   background-color: #FAB304;
-  color: #0b0c10;
-  font-weight: 800;
-  border-radius: 0.625rem;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 10px 25px -5px rgba(250, 179, 4, 0.35);
+  color: #111827;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease-in-out;
 }
-
 .btn-nova-neon:hover {
-  background-color: #ffc229;
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 15px 35px -5px rgba(250, 179, 4, 0.55);
+  background-color: #f0a800;
 }
-
-/* Glassmorphism Cards (.card-nova) */
 .card-nova {
-  background-color: #13151b;
-  border: 1px solid #1e222d;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 1rem;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
 .card-nova:hover {
-  border-color: rgba(250, 179, 4, 0.4);
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8), 0 0 20px 0 rgba(250, 179, 4, 0.15);
+  border-color: #FAB304;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
 }
-
 .card-nova-featured {
-  background-color: #13151b;
+  background-color: #ffffff;
   border: 2px solid #FAB304;
   border-radius: 1.25rem;
-  box-shadow: 0 0 30px rgba(250, 179, 4, 0.2);
-}
-
-/* Grid & Text Gradient Accents */
-.bg-grid-pattern {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 3.5rem 3.5rem;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 65%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 65%, transparent 100%);
-}
-
-.neon-text-gradient {
-  background: linear-gradient(135deg, #FAB304 0%, #f59e0b 50%, #eab308 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 /* Infinite Marquee Animation */
@@ -114,15 +116,15 @@ body {
   animation-play-state: paused;
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbar for Light Theme */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0c10;
+  background: #f3f4f6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e222d;
+  background: #d1d5db;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {

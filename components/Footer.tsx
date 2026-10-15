@@ -1,117 +1,170 @@
 "use client";
 
 import Link from "next/link";
-import { Phone, Mail, MapPin } from "lucide-react";
-import { servicesData } from "@/data/servicesData";
+import { Phone, Mail, Headphones } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0b0c10] border-t border-[#1e222d] text-slate-400 pt-16 pb-12">
+    <footer className="bg-white border-t border-gray-200 text-gray-600 pt-14 pb-8 select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#1e222d]">
-          {/* Brand Info */}
-          <div className="lg:col-span-4 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-12 border-b border-gray-200">
+          {/* Column 1: Brand & Slogan */}
+          <div className="lg:col-span-3 space-y-4">
             <Link href="/" className="inline-block">
               <img
-                src="/taxyiaa-logo-light.webp"
-                alt="Taxiyaa Travels Logo"
-                width={180}
-                height={48}
-                loading="lazy"
-                decoding="async"
-                className="h-12 w-auto object-contain"
+                src="/taxiyaa-logo-dark.webp"
+                alt="Taxiyaa Logo"
+                width={150}
+                height={40}
+                className="h-10 w-auto object-contain"
               />
             </Link>
 
-            <p className="text-xs text-slate-400 font-normal leading-relaxed">
-              Taxiyaa is Mumbai's premier 24/7 cab rental and outstation taxi service based in Goregaon West. Providing fixed transparent fares, sanitized sedans & SUVs, CSMIA airport transfers, Force Urbania luxury vans, and Tempo Travellers.
+            <p className="text-xs text-gray-500 leading-relaxed font-normal">
+              Your trusted 24/7 cab & outstation travel partner. Safe, comfortable and affordable travel across India.
             </p>
 
-            <div className="space-y-2 text-xs font-semibold text-slate-300">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#FAB304] flex-shrink-0" />
-                <span>Kaveri Mahima Soc, Bangur Nagar, Goregaon West, Mumbai 400104</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-[#FAB304] flex-shrink-0 mt-0.5" />
-                <div className="flex flex-col gap-0.5">
-                  <a href="tel:+916392767985" className="hover:text-white font-bold">+91 63927 67985 (Hotline / WhatsApp)</a>
-                  <a href="tel:+918808527577" className="hover:text-white font-bold">+91 88085 27577</a>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#FAB304] flex-shrink-0" />
-                <span>support@taxiyaa.com</span>
-              </div>
+            {/* Social Icons */}
+            <div className="flex items-center gap-2 pt-1">
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook"
+                className="w-8 h-8 rounded-full bg-[#1877F2]/10 text-[#1877F2] flex items-center justify-center hover:bg-[#1877F2] hover:text-white transition-colors text-xs font-bold"
+              >
+                f
+              </a>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="w-8 h-8 rounded-full bg-pink-50 text-pink-600 flex items-center justify-center hover:bg-pink-600 hover:text-white transition-colors text-xs font-bold"
+              >
+                ig
+              </a>
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-colors text-xs font-bold"
+              >
+                yt
+              </a>
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+                className="w-8 h-8 rounded-full bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center hover:bg-[#0A66C2] hover:text-white transition-colors text-xs font-bold"
+              >
+                in
+              </a>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-black text-white uppercase tracking-widest">Quick Navigation</h3>
-            <ul className="space-y-2.5 text-xs font-semibold">
-              <li><Link href="/" className="hover:text-[#FAB304] transition-colors">Home</Link></li>
-              <li><a href="#services" className="hover:text-[#FAB304] transition-colors">Services Catalog</a></li>
-              <li><a href="#fleet" className="hover:text-[#FAB304] transition-colors">Sanitized Fleet</a></li>
-              <li><a href="#routes" className="hover:text-[#FAB304] transition-colors">Outstation Routes</a></li>
-              <li><a href="#faqs" className="hover:text-[#FAB304] transition-colors">FAQs & Rules</a></li>
-              <li><a href="#about" className="hover:text-[#FAB304] transition-colors">About Us</a></li>
-              <li><a href="#contact" className="hover:text-[#FAB304] transition-colors">Contact</a></li>
+          {/* Column 2: Quick Links */}
+          <div className="lg:col-span-2 space-y-3">
+            <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+              Quick Links
+            </h4>
+            <ul className="space-y-2 text-xs font-medium text-gray-600">
+              <li><Link href="/" className="hover:text-[#D97706] transition-colors">Home</Link></li>
+              <li><Link href="/#routes" className="hover:text-[#D97706] transition-colors">Outstation Cabs</Link></li>
+              <li><Link href="/#services" className="hover:text-[#D97706] transition-colors">Local Cabs</Link></li>
+              <li><Link href="/services/airport-rental-car-transfer" className="hover:text-[#D97706] transition-colors">Airport Transfers</Link></li>
+              <li><Link href="/#services" className="hover:text-[#D97706] transition-colors">Tour Packages</Link></li>
+              <li><Link href="/#contact" className="hover:text-[#D97706] transition-colors">Contact Us</Link></li>
             </ul>
           </div>
 
-          {/* Service Links */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-black text-white uppercase tracking-widest">Our Services</h3>
-            <ul className="space-y-2 text-xs font-semibold">
-              {servicesData.slice(0, 7).map((s) => (
-                <li key={s.id}>
-                  <Link href={`/services/${s.slug}`} className="hover:text-[#FAB304] transition-colors flex items-center gap-1">
-                    <span className="text-[#FAB304] font-bold">•</span>
-                    <span className="truncate">{s.title}</span>
-                  </Link>
-                </li>
-              ))}
+          {/* Column 3: Popular Routes */}
+          <div className="lg:col-span-2 space-y-3">
+            <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+              Popular Routes
+            </h4>
+            <ul className="space-y-2 text-xs font-medium text-gray-600">
+              <li><Link href="/#routes" className="hover:text-[#D97706] transition-colors">Delhi to Agra</Link></li>
+              <li><Link href="/routes/mumbai-to-pune-cab" className="hover:text-[#D97706] transition-colors">Mumbai to Pune</Link></li>
+              <li><Link href="/#routes" className="hover:text-[#D97706] transition-colors">Bangalore to Mysore</Link></li>
+              <li><Link href="/#routes" className="hover:text-[#D97706] transition-colors">Delhi to Jaipur</Link></li>
+              <li><Link href="/#routes" className="hover:text-[#D97706] transition-colors">Chennai to Pondicherry</Link></li>
+              <li><Link href="/#routes" className="hover:text-[#D97706] font-semibold text-[#D97706] transition-colors">View All Routes</Link></li>
             </ul>
           </div>
 
-          {/* Popular Outstation Routes */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-black text-white uppercase tracking-widest">Outstation Taxi Drops</h3>
-            <ul className="space-y-2 text-xs font-semibold">
-              <li><Link href="/routes/mumbai-to-pune-cab" className="hover:text-[#FAB304] transition-colors">Mumbai to Pune Taxi Cab</Link></li>
-              <li><Link href="/routes/mumbai-to-lonavala-cab" className="hover:text-[#FAB304] transition-colors">Mumbai to Lonavala Cab Service</Link></li>
-              <li><Link href="/routes/mumbai-to-nashik-taxi" className="hover:text-[#FAB304] transition-colors">Mumbai to Nashik Outstation Cab</Link></li>
-              <li><Link href="/routes/mumbai-to-shirdi-taxi" className="hover:text-[#FAB304] transition-colors">Mumbai to Shirdi Taxi Service</Link></li>
-              <li><Link href="/routes/mumbai-to-goa-outstation" className="hover:text-[#FAB304] transition-colors">Mumbai to Goa Outstation Cab</Link></li>
-              <li><Link href="/routes/mumbai-to-ashtavinayak-tour" className="hover:text-[#FAB304] transition-colors">Ashtavinayak Pilgrimage Yatra</Link></li>
+          {/* Column 4: Support */}
+          <div className="lg:col-span-2 space-y-3">
+            <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+              Support
+            </h4>
+            <ul className="space-y-2 text-xs font-medium text-gray-600">
+              <li><Link href="/#faqs" className="hover:text-[#D97706] transition-colors">Help Center</Link></li>
+              <li><Link href="/#faqs" className="hover:text-[#D97706] transition-colors">FAQs</Link></li>
+              <li><Link href="/#contact" className="hover:text-[#D97706] transition-colors">Cancellation Policy</Link></li>
+              <li><Link href="/#contact" className="hover:text-[#D97706] transition-colors">Terms & Conditions</Link></li>
+              <li><Link href="/#contact" className="hover:text-[#D97706] transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/#partner" className="hover:text-[#D97706] transition-colors">Partner with Us</Link></li>
             </ul>
+          </div>
+
+          {/* Column 5: Contact Us */}
+          <div className="lg:col-span-3 space-y-3">
+            <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+              Contact Us
+            </h4>
+            <div className="space-y-2 text-xs text-gray-600">
+              <a
+                href="tel:+916392767985"
+                className="flex items-center gap-2 hover:text-[#D97706] transition-colors font-semibold"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#FAB304] flex-shrink-0" />
+                <span>+91 63927 67985 / +91 88085 27577</span>
+              </a>
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-[#FAB304] flex-shrink-0" />
+                <span>support@taxiyaa.com</span>
+              </div>
+              <div className="flex items-center gap-2 text-amber-700 font-semibold pt-1">
+                <Headphones className="w-3.5 h-3.5 text-[#FAB304] flex-shrink-0" />
+                <span>24/7 Customer Support</span>
+              </div>
+            </div>
+
+            {/* App Badges */}
+            <div className="pt-2 flex flex-col sm:flex-row items-start gap-2">
+              <div className="px-3 py-1.5 bg-black text-white rounded-lg flex items-center gap-2 cursor-pointer shadow-xs hover:bg-gray-800 transition-colors">
+                <span className="text-[14px]">▶</span>
+                <div className="text-left">
+                  <span className="block text-[8px] text-gray-300 uppercase leading-none">GET IT ON</span>
+                  <span className="block text-[11px] font-bold leading-tight">Google Play</span>
+                </div>
+              </div>
+              <div className="px-3 py-1.5 bg-black text-white rounded-lg flex items-center gap-2 cursor-pointer shadow-xs hover:bg-gray-800 transition-colors">
+                <span className="text-[14px]"></span>
+                <div className="text-left">
+                  <span className="block text-[8px] text-gray-300 uppercase leading-none">Download on</span>
+                  <span className="block text-[11px] font-bold leading-tight">App Store</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Copyright Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs font-semibold text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} Taxiyaa Travels. All rights reserved.</p>
-          <div className="flex items-center gap-1 text-slate-400">
-            <span>Designed & Developed by</span>
-            <a
-              href="https://devfoxxlabs.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#FAB304] font-extrabold hover:underline transition-colors"
-            >
-              DevFoxx Labs
-            </a>
+        {/* Bottom Copyright Bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-3">
+          <p>© {new Date().getFullYear()} Taxiya. All rights reserved.</p>
+          <div className="flex items-center gap-4 text-gray-500">
+            <Link href="/sitemap.xml" className="hover:text-gray-900 transition-colors">Sitemap</Link>
+            <span>|</span>
+            <Link href="/#contact" className="hover:text-gray-900 transition-colors">Privacy</Link>
+            <span>|</span>
+            <Link href="/#contact" className="hover:text-gray-900 transition-colors">Terms</Link>
           </div>
         </div>
       </div>
     </footer>
   );
 }
-
-
-
-
-
-
-

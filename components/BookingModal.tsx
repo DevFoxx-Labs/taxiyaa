@@ -13,7 +13,7 @@ interface BookingModalProps {
 export default function BookingModal({
   isOpen,
   onClose,
-  defaultService = "Car rental / local & outstation",
+  defaultService = "Outstation Cabs",
 }: BookingModalProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -22,13 +22,13 @@ export default function BookingModal({
   const [date, setDate] = useState("");
   const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
-  const [vehicle, setVehicle] = useState("Sedan (Swift Dzire / Etios)");
+  const [vehicle, setVehicle] = useState("Sedan (4 Seater)");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const text = `Hello Taxiyaa! 🚖\n\nNew Booking Enquiry from Website:\n- *Name*: ${name}\n- *Phone*: ${phone}\n- *Email*: ${
+    const text = `Hello Taxiya! 🚖\n\nNew Booking Request:\n- *Name*: ${name}\n- *Phone*: ${phone}\n- *Email*: ${
       email || "N/A"
     }\n- *Service*: ${service}\n- *Travel Date*: ${date}\n- *Pickup*: ${pickup}\n- *Destination*: ${destination}\n- *Vehicle*: ${vehicle}\n- *Details*: ${
       message || "None"
@@ -45,59 +45,72 @@ export default function BookingModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b0c10]/90 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
         >
           <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+            initial={{ scale: 0.95, opacity: 0, y: 15 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className="bg-[#13151b] border border-[#1e222d] rounded-2xl w-full max-w-xl p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto text-white"
+            exit={{ scale: 0.95, opacity: 0, y: 15 }}
+            transition={{ type: "spring", stiffness: 350, damping: 28 }}
+            className="bg-white border border-gray-200 rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto text-gray-900"
           >
             {/* Close Button */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 p-2 rounded-lg bg-[#0b0c10] border border-[#1e222d] text-slate-400 hover:text-white transition-colors"
+              className="absolute top-4 right-4 p-2 rounded-full bg-gray-100 text-gray-500 hover:text-gray-900 hover:bg-gray-200 transition-colors cursor-pointer"
               aria-label="Close modal"
             >
-              <X className="w-5 h-5 text-[#FAB304]" />
+              <X className="w-5 h-5" />
             </button>
 
             {submitted ? (
-              <div className="text-center py-8 space-y-4">
-                <div className="w-16 h-16 bg-[#0b0c10] text-[#FAB304] rounded-full flex items-center justify-center mx-auto border border-[#1e222d]">
-                  <CheckCircle className="w-8 h-8" />
+              <div className="text-center py-6 space-y-4">
+                <div className="w-24 h-24 rounded-full overflow-hidden mx-auto border-2 border-[#FAB304] shadow-md bg-amber-50">
+                  <img
+                    src="/images/Cheerful Robot Mascot Celebration.png"
+                    alt="Taxiyaa Booking Success Celebration"
+                    className="w-full h-full object-cover object-top"
+                  />
                 </div>
-                <h3 className="text-2xl font-black text-white uppercase">Enquiry Sent Successfully!</h3>
-                <p className="text-sm text-slate-300 font-medium">
-                  Your inquiry has been formatted and redirected to our WhatsApp dispatch team (`+91 6392767985`). We will get back to you immediately!
+                <h3 className="text-xl font-extrabold text-gray-900">Enquiry Sent Successfully!</h3>
+                <p className="text-xs sm:text-sm text-gray-600 font-normal max-w-sm mx-auto">
+                  Your ride request has been redirected to our WhatsApp dispatch desk (+91 63927 67985). We will confirm your chauffeur immediately!
                 </p>
                 <button
                   onClick={() => {
                     setSubmitted(false);
                     onClose();
                   }}
-                  className="btn-nova-neon mt-4 px-8 py-3 uppercase text-xs font-black"
+                  className="btn-brand-yellow mt-2 px-8 py-2.5 text-xs font-bold shadow-xs cursor-pointer"
                 >
                   Done
                 </button>
               </div>
             ) : (
               <div>
-                <div className="mb-6 space-y-1">
-                  <span className="text-xs uppercase font-extrabold tracking-[0.2em] text-[#FAB304]">
-                    BOOK RIDE / SERVICE
-                  </span>
-                  <h3 className="text-2xl font-black text-white uppercase">Taxiyaa Booking & Enquiry</h3>
-                  <p className="text-xs text-slate-400 font-medium">
-                    Fill in your travel details to receive an instant transparent quote.
-                  </p>
+                <div className="mb-5 flex items-center gap-3.5 border-b border-gray-100 pb-3">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border border-[#FAB304] shadow-2xs bg-amber-50 flex-shrink-0">
+                    <img
+                      src="/images/Cheerful Mascot Showing Smartphone.png"
+                      alt="Taxiyaa Friendly Booking Mascot"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#D97706] block">
+                      BOOK YOUR TAXIYA CAB
+                    </span>
+                    <h3 className="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight">Fast & Easy Cab Booking</h3>
+                    <p className="text-[11px] text-gray-500">
+                      Fill in your travel details for instant WhatsApp confirmation.
+                    </p>
+                  </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <form onSubmit={handleSubmit} className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1 uppercase tracking-wider">
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1 uppercase">
                         <User className="w-3.5 h-3.5 text-[#FAB304]" /> Full Name *
                       </label>
                       <input
@@ -106,11 +119,11 @@ export default function BookingModal({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Enter your name"
-                        className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FAB304]"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#FAB304] focus:ring-1 focus:ring-[#FAB304]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1 uppercase tracking-wider">
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1 uppercase">
                         <Phone className="w-3.5 h-3.5 text-[#FAB304]" /> Phone Number *
                       </label>
                       <input
@@ -119,14 +132,14 @@ export default function BookingModal({
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 Mobile number"
-                        className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FAB304]"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#FAB304] focus:ring-1 focus:ring-[#FAB304]"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1 uppercase tracking-wider">
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1 uppercase">
                         <Mail className="w-3.5 h-3.5 text-[#FAB304]" /> Email Address
                       </label>
                       <input
@@ -134,36 +147,30 @@ export default function BookingModal({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@email.com"
-                        className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FAB304]"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#FAB304] focus:ring-1 focus:ring-[#FAB304]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1 uppercase tracking-wider">
-                        <Car className="w-3.5 h-3.5 text-[#FAB304]" /> Required Service
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1 uppercase">
+                        <Car className="w-3.5 h-3.5 text-[#FAB304]" /> Service
                       </label>
                       <select
                         value={service}
                         onChange={(e) => setService(e.target.value)}
-                        className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FAB304]"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 focus:outline-none focus:border-[#FAB304]"
                       >
-                        <option value="Car rental / local & outstation" className="bg-[#13151b]">Car rental / local & outstation</option>
-                        <option value="Airport Rental Car transfer" className="bg-[#13151b]">Airport Rental Car transfer</option>
-                        <option value="Maharaja Tempo Traveller & Force Urbania" className="bg-[#13151b]">Maharaja Tempo Traveller & Force Urbania</option>
-                        <option value="Luxury Car & SUV Hire (Mercedes/BMW/Fortuner)" className="bg-[#13151b]">Luxury Car & SUV Hire (Mercedes/BMW/Fortuner)</option>
-                        <option value="Mini Bus & Luxury Tourist Bus Hire" className="bg-[#13151b]">Mini Bus & Luxury Tourist Bus Hire</option>
-                        <option value="Pilgrimage & Temple Tour Packages" className="bg-[#13151b]">Pilgrimage & Temple Tour Packages</option>
-                        <option value="Bus / Tempo traveller booking" className="bg-[#13151b]">Bus / Tempo traveller booking</option>
-                        <option value="Corporate travel solutions" className="bg-[#13151b]">Corporate travel solutions</option>
-                        <option value="Employee transportation" className="bg-[#13151b]">Employee transportation</option>
-                        <option value="Wedding / event transportation" className="bg-[#13151b]">Wedding / event transportation</option>
-                        <option value="Other customized service" className="bg-[#13151b]">Other service</option>
+                        <option value="Outstation Cabs">Outstation Cabs</option>
+                        <option value="Local City Cabs">Local City Cabs</option>
+                        <option value="Airport Transfers">Airport Transfers</option>
+                        <option value="Corporate Travel">Corporate Travel</option>
+                        <option value="Tempo Traveller">Tempo Traveller</option>
                       </select>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1 uppercase tracking-wider">
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1 uppercase">
                         <Calendar className="w-3.5 h-3.5 text-[#FAB304]" /> Travel Date *
                       </label>
                       <input
@@ -171,74 +178,70 @@ export default function BookingModal({
                         required
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
-                        className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FAB304]"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 focus:outline-none focus:border-[#FAB304]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1 uppercase tracking-wider">
-                        <MapPin className="w-3.5 h-3.5 text-[#FAB304]" /> Pickup Location
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1 uppercase">
+                        <MapPin className="w-3.5 h-3.5 text-[#FAB304]" /> Pickup
                       </label>
                       <input
                         type="text"
                         value={pickup}
                         onChange={(e) => setPickup(e.target.value)}
-                        placeholder="Goregaon / Mumbai"
-                        className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FAB304]"
+                        placeholder="Pickup city"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#FAB304]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1 uppercase tracking-wider">
-                        <MapPin className="w-3.5 h-3.5 text-[#FAB304]" /> Destination
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1 flex items-center gap-1 uppercase">
+                        <MapPin className="w-3.5 h-3.5 text-[#FAB304]" /> Drop
                       </label>
                       <input
                         type="text"
                         value={destination}
                         onChange={(e) => setDestination(e.target.value)}
-                        placeholder="Pune / Shirdi / Goa"
-                        className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FAB304]"
+                        placeholder="Drop city"
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#FAB304]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1 uppercase tracking-wider">
-                      Vehicle Preference
+                    <label className="block text-[11px] font-bold text-gray-700 mb-1 uppercase">
+                      Vehicle Type
                     </label>
                     <select
                       value={vehicle}
                       onChange={(e) => setVehicle(e.target.value)}
-                      className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FAB304]"
+                      className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 focus:outline-none focus:border-[#FAB304]"
                     >
-                      <option value="Sedan (Swift Dzire / Etios)" className="bg-[#13151b]">Sedan (Swift Dzire / Etios - 4 Seats)</option>
-                      <option value="SUV Maruti Ertiga (6 Seats)" className="bg-[#13151b]">SUV Maruti Ertiga (6 Seats)</option>
-                      <option value="Toyota Innova Crysta (7 Seats)" className="bg-[#13151b]">Toyota Innova Crysta (7 Seats)</option>
-                      <option value="Force Urbania Monocoque Van (10-17 Seats)" className="bg-[#13151b]">Force Urbania Monocoque Van (10-17 Seats)</option>
-                      <option value="Maharaja 1x1 VIP Recliner TT (9-12 Seats)" className="bg-[#13151b]">Maharaja 1x1 VIP Recliner TT (9-12 Seats)</option>
-                      <option value="Luxury Mercedes / BMW / Fortuner" className="bg-[#13151b]">Luxury Mercedes / BMW / Fortuner</option>
-                      <option value="Mini Bus (20-35 Seats)" className="bg-[#13151b]">Mini Bus (20-35 Seats)</option>
-                      <option value="Volvo Coach / Bus with Washroom (35-56 Seats)" className="bg-[#13151b]">Volvo Coach / Bus with Washroom (35-56 Seats)</option>
+                      <option value="Hatchback (4 Seater)">Hatchback (4 Seater - Swift/i10)</option>
+                      <option value="Sedan (4 Seater)">Sedan (4 Seater - Dzire/Etios)</option>
+                      <option value="SUV (6-7 Seater)">SUV (6-7 Seater - Ertiga/Innova)</option>
+                      <option value="Tempo Traveller (12-20 Seater)">Tempo Traveller (12-20 Seater)</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1 uppercase tracking-wider">
-                      Additional Notes / Instructions
+                    <label className="block text-[11px] font-bold text-gray-700 mb-1 uppercase">
+                      Special Notes (Optional)
                     </label>
                     <textarea
                       rows={2}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Flight numbers, passenger count, return timing..."
-                      className="w-full bg-[#0b0c10] border border-[#1e222d] rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FAB304]"
+                      placeholder="Pickup time, flight details, return trip..."
+                      className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#FAB304]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="btn-nova-neon w-full flex items-center justify-center gap-2 py-3.5 px-6 uppercase text-xs font-black tracking-wider cursor-pointer"
+                    className="btn-brand-yellow w-full flex items-center justify-center gap-2 py-3 px-6 text-xs font-bold uppercase shadow-sm cursor-pointer"
                   >
-                    <Send className="w-4 h-4 fill-[#0b0c10]" />
-                    <span>Send to WhatsApp (+91 6392767985)</span>
+                    <Send className="w-4 h-4 text-gray-900" />
+                    <span>Send Booking Enquiry (WhatsApp)</span>
                   </button>
                 </form>
               </div>
@@ -249,10 +252,3 @@ export default function BookingModal({
     </AnimatePresence>
   );
 }
-
-
-
-
-
-
-

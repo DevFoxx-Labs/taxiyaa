@@ -1,93 +1,123 @@
 "use client";
 
-import { Zap, ShieldCheck, DollarSign, Award, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function FeatureHighlights() {
-  const features = [
+  const highlights = [
     {
-      icon: Zap,
-      title: "Instant Confirmation",
-      description: "Quick 2-minute booking via phone or WhatsApp with instant chauffeur assignment.",
-      tag: "2 MIN DISPATCH",
+      icon: "/icons/location.svg",
+      title: "Pan India Coverage",
+      subtitle: "350+ Cities",
     },
     {
-      icon: DollarSign,
-      title: "Transparent Fixed Rates",
-      description: "No surge pricing during peak hours or rainy days. What you see is what you pay.",
-      tag: "ZERO SURGE",
+      icon: "/icons/car.svg",
+      title: "Wide Vehicle Options",
+      subtitle: "Hatchback to Tempo Traveller",
     },
     {
-      icon: ShieldCheck,
-      title: "Sanitized & Clean Fleet",
-      description: "Regularly deep-cleaned sedan, SUV, and minibus fleet with dual air conditioning.",
-      tag: "100% SANITIZED",
+      icon: "/icons/tag.svg",
+      title: "Transparent Pricing",
+      subtitle: "No Hidden Charges",
     },
     {
-      icon: Award,
-      title: "Verified Highway Drivers",
-      description: "Polite, licensed, background-checked chauffeurs with extensive long-distance route experience.",
-      tag: "TOP RATED",
+      icon: "/icons/support.svg",
+      title: "24/7 Customer Support",
+      subtitle: "We're Always Here",
+    },
+    {
+      icon: "/icons/star.svg",
+      title: "Trusted by Thousands",
+      subtitle: "4.8★ Customer Rating",
+    },
+  ];
+
+  const stats = [
+    {
+      icon: "/icons/users.svg",
+      value: "1L+",
+      label: "Happy Customers",
+    },
+    {
+      icon: "/icons/shield.svg",
+      value: "10K+",
+      label: "Verified Drivers",
+    },
+    {
+      icon: "/icons/map.svg",
+      value: "200+",
+      label: "Cities Covered",
+    },
+    {
+      icon: "/icons/star.svg",
+      value: "4.8★",
+      label: "Average Rating",
     },
   ];
 
   return (
-    <section className="py-16 bg-[#0b0c10] relative overflow-hidden">
-      {/* Background Animated Glows */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-96 h-96 bg-[#FAB304]/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-[#FAB304]/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((item, index) => {
-            const IconComponent = item.icon;
-            return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                className="card-nova p-6 flex flex-col justify-between group relative overflow-hidden border border-[#1e222d] hover:border-[#FAB304]/60 shadow-xl"
+    <section className="bg-white pt-6 pb-14 relative z-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top 5-Item Highlights Floating Bar */}
+        <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-4 sm:p-6 -mt-10 sm:-mt-12 mb-14 relative z-30">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-4 divide-y sm:divide-y-0 lg:divide-x divide-gray-100">
+            {highlights.map((item, idx) => (
+              <div
+                key={idx}
+                className={`flex items-center gap-3.5 pt-3 sm:pt-0 ${
+                  idx !== 0 ? "lg:pl-6" : ""
+                }`}
               >
-                {/* Decorative Glowing Accent Bar */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#FAB304]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                <div className="space-y-4 relative z-10">
-                  <div className="flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-xl bg-[#0b0c10] border border-[#1e222d] text-[#FAB304] flex items-center justify-center group-hover:scale-110 group-hover:border-[#FAB304]/40 transition-all duration-300 shadow-inner">
-                      <IconComponent className="w-6 h-6 stroke-[2.5]" />
-                    </div>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAB304]/10 text-[#FAB304] border border-[#FAB304]/20">
-                      {item.tag}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-black text-white uppercase tracking-tight group-hover:text-[#FAB304] transition-colors">
+                <div className="w-11 h-11 rounded-full bg-[#FAB304]/15 border border-[#FAB304]/30 flex items-center justify-center flex-shrink-0 p-2">
+                  <img src={item.icon} alt={item.title} className="w-5 h-5 object-contain" />
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-gray-900 leading-tight">
                     {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-400 font-medium leading-relaxed">
-                    {item.description}
+                  </h4>
+                  <p className="text-[11px] sm:text-xs text-gray-500 font-medium mt-0.5">
+                    {item.subtitle}
                   </p>
                 </div>
+              </div>
+            ))}
+          </div>
+        </div>
 
-                <div className="pt-4 mt-4 border-t border-[#1e222d]/60 flex items-center gap-1.5 text-[11px] font-bold text-[#FAB304]">
-                  <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-                  <span className="uppercase tracking-wider">Taxiyaa Guarantee</span>
+        {/* Why Travel With Taxiya Section */}
+        <div className="text-center max-w-3xl mx-auto space-y-2 mb-10">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#D97706]">
+            — WHY TRAVEL WITH TAXIYA —
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+            TRUSTED BY 100,000+ TRAVELERS ACROSS INDIA
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-2xl mx-auto">
+            From every city street to long outstation journeys, travelers pick Taxiya everyday for safe, comfortable and reliable travel experiences.
+          </p>
+        </div>
+
+        {/* 4 Stats Counters */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto">
+          {stats.map((stat, idx) => (
+            <div
+              key={idx}
+              className="flex items-center justify-center gap-3.5 p-3 rounded-xl bg-gray-50/70 border border-gray-100"
+            >
+              <div className="w-10 h-10 rounded-full bg-[#FAB304]/15 border border-[#FAB304]/30 flex items-center justify-center flex-shrink-0 p-2">
+                <img src={stat.icon} alt={stat.label} className="w-5 h-5 object-contain" />
+              </div>
+              <div className="text-left">
+                <div className="text-xl sm:text-2xl font-black text-gray-900 leading-none">
+                  {stat.value}
                 </div>
-              </motion.div>
-            );
-          })}
+                <div className="text-xs text-gray-500 font-medium mt-1">
+                  {stat.label}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
-
-
-
-
-
-
-
