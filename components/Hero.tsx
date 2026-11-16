@@ -1,14 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import Image from "next/image";
 import { ShieldCheck, MapPin, Calendar, Clock, Car, ChevronRight, PhoneCall, ChevronLeft } from "lucide-react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import RatingBadge from "@/components/RatingBadge";
+import { useBookingModal } from "@/components/BookingModalProvider";
 import { phoneLinks, whatsappLink } from "@/data/siteConfig";
-
-interface HeroProps {
-  onOpenBookingModal: (service?: string) => void;
-}
 
 const heroSlides = [
   {
@@ -43,8 +40,8 @@ const heroSlides = [
   },
 ];
 
-export default function Hero({ onOpenBookingModal }: HeroProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+export default function Hero() {
+  const { openBookingModal } = useBookingModal();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [tripType, setTripType] = useState<"outstation" | "local" | "airport">("outstation");
   const [pickup, setPickup] = useState("");
@@ -52,16 +49,6 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [vehicle, setVehicle] = useState("Sedan (Dzire / Etios)");
-
-  // Scroll Parallax Hooks
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"],
-  });
-
-  const parallaxBgY = useTransform(scrollYProgress, [0, 1], ["0%", "35%"]);
-  const parallaxTextY = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
-  const parallaxOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -78,52 +65,51 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
   };
 
   return (
-    <section ref={containerRef} className="relative min-h-[92vh] flex flex-col justify-between overflow-hidden bg-[#0b0c10] pt-8 pb-12">
-      {/* Animated Hero Background Slideshow with Parallax Y Offset */}
-      <motion.div style={{ y: parallaxBgY, opacity: parallaxOpacity }} className="absolute inset-0 z-0 pointer-events-none">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentSlide}
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
-            className="absolute inset-0"
+    <section className="relative min-h-[92vh] flex flex-col justify-between overflow-hidden bg-[#0b0c10] pt-8 pb-12">
+      {/*
+        LCP region (SEO-05). Every slide is in the prerendered HTML at its final
+        opacity — the first one visible, the rest at 0 — and crossfading is a
+        plain CSS transition. Nothing here waits for hydration, so the hero
+        image and headline paint from static HTML. The old framer-motion
+        entrance (opacity 0 + scale) and the scroll parallax are gone: both cost
+        LCP and pulled framer-motion into the critical path.
+      */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        {heroSlides.map((slide, idx) => (
+          <div
+            key={slide.image}
+            className={`absolute inset-0 transition-opacity duration-1000 ${
+              currentSlide === idx ? "opacity-100" : "opacity-0"
+            }`}
+            aria-hidden={currentSlide === idx ? undefined : true}
           >
-            <img
-              src={heroSlides[currentSlide].image}
-              alt={heroSlides[currentSlide].title}
-              width={1200}
-              height={675}
-              loading={currentSlide === 0 ? "eager" : "lazy"}
-              fetchPriority={currentSlide === 0 ? "high" : "auto"}
-              decoding="async"
-              className="w-full h-full object-cover object-center"
+            <Image
+              src={slide.image}
+              alt={idx === 0 ? `${slide.title} — ${slide.subtitle}` : ""}
+              fill
+              sizes="100vw"
+              quality={70}
+              /* Next 16 deprecates `priority`; eager + high fetchPriority is the documented replacement. */
+              loading={idx === 0 ? "eager" : "lazy"}
+              fetchPriority={idx === 0 ? "high" : "auto"}
+              className="object-cover object-center"
             />
-            {/* Gradient Overlays for High Contrast Readability */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0b0c10] via-[#0b0c10]/85 to-[#0b0c10]/70" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-[#0b0c10]/80" />
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
+          </div>
+        ))}
+        {/* Gradient Overlays for High Contrast Readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0c10] via-[#0b0c10]/85 to-[#0b0c10]/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-[#0b0c10]/80" />
+      </div>
 
       {/* Grid Pattern */}
       <div className="absolute inset-0 bg-grid-pattern opacity-30 pointer-events-none z-0" />
-      <motion.div
-        style={{ y: useTransform(scrollYProgress, [0, 1], [0, 120]) }}
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FAB304]/10 rounded-full blur-[140px] pointer-events-none z-0"
-      />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FAB304]/10 rounded-full blur-[140px] pointer-events-none z-0" />
 
       {/* Main Hero Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full my-auto py-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Column: Headlines & USPs */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-7 space-y-6 text-left"
-          >
+          <div className="lg:col-span-7 space-y-6 text-left">
             {/* Rating & Active Slide Badge */}
             <div className="flex flex-wrap items-center gap-3">
               <RatingBadge />
@@ -167,7 +153,7 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
             {/* Quick Actions */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
-                onClick={() => onOpenBookingModal()}
+                onClick={() => openBookingModal()}
                 className="btn-nova-neon px-8 py-4 uppercase text-xs font-extrabold flex items-center gap-2 shadow-xl"
               >
                 <span>Book Cab Instant</span>
@@ -181,22 +167,17 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
                 <span>Call Hotline</span>
               </a>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Column: Live Booking Widget Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-5"
-          >
+          <div className="lg:col-span-5">
             <div className="bg-[#13151b]/95 backdrop-blur-xl border-2 border-[#1e222d] rounded-2xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
               <div className="flex items-center justify-between mb-5 pb-3.5 border-b border-[#1e222d]">
                 <div>
                   <span className="text-[10px] font-black tracking-widest text-[#FAB304] uppercase">
                     INSTANT CAB QUOTE
                   </span>
-                  <h3 className="text-xl font-black text-white uppercase">Search & Book Ride</h3>
+                  <h2 className="text-xl font-black text-white uppercase">Search & Book Ride</h2>
                 </div>
                 <div className="w-9 h-9 rounded-xl bg-[#0b0c10] border border-[#1e222d] text-[#FAB304] flex items-center justify-center">
                   <Car className="w-5 h-5" />
@@ -305,7 +286,7 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
                 </button>
               </form>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -327,9 +308,9 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
 
           {/* Dots Indicator */}
           <div className="flex items-center gap-2">
-            {heroSlides.map((_, idx) => (
+            {heroSlides.map((slide, idx) => (
               <button
-                key={idx}
+                key={slide.image}
                 onClick={() => setCurrentSlide(idx)}
                 className={`h-2 rounded-full transition-all ${
                   currentSlide === idx
@@ -353,11 +334,3 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
     </section>
   );
 }
-
-
-
-
-
-
-
-

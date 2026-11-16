@@ -1,5 +1,4 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
 import { Phone, Mail, MapPin } from "lucide-react";
 import { servicesData } from "@/data/servicesData";
@@ -13,13 +12,11 @@ export default function Footer() {
           {/* Brand Info */}
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-block">
-              <img
+              <Image
                 src={siteConfig.logo.light}
                 alt="Taxiyaa Travels Logo"
                 width={180}
                 height={48}
-                loading="lazy"
-                decoding="async"
                 className="h-12 w-auto object-contain"
               />
             </Link>

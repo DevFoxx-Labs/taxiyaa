@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Star, Quote, CheckCircle2 } from "lucide-react";
 import RatingBadge from "@/components/RatingBadge";
 import { siteConfig } from "@/data/siteConfig";
@@ -42,13 +39,7 @@ export default function Reviews() {
       <div className="absolute top-1/2 right-0 w-80 h-80 bg-[#FAB304]/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-16 space-y-3"
-        >
+        <div className="reveal text-center max-w-3xl mx-auto mb-16 space-y-3">
           <RatingBadge />
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white uppercase tracking-tight">
@@ -59,19 +50,11 @@ export default function Reviews() {
               ? `Over ${passengersServed.toLocaleString("en-IN")} passengers trust Taxiyaa for local cab rentals, airport drops & outstation journeys.`
               : "Riders across Mumbai use Taxiyaa for local cab rentals, CSMIA airport drops & outstation journeys."}
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {reviews.map((rev, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.12 }}
-              whileHover={{ y: -6 }}
-              className="card-nova p-6 flex flex-col justify-between space-y-4 relative group transition-all duration-300 hover:border-[#FAB304]/50 hover:shadow-[0_10px_25px_rgba(250,179,4,0.12)]"
-            >
+            <div key={idx} className="reveal card-nova p-6 flex flex-col justify-between space-y-4 relative group transition-all duration-300 hover:border-[#FAB304]/50 hover:shadow-[0_10px_25px_rgba(250,179,4,0.12)]">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex text-amber-400">
@@ -96,7 +79,7 @@ export default function Reviews() {
                   <span className="text-[11px] text-slate-400 font-semibold block">{rev.role} • {rev.location}</span>
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

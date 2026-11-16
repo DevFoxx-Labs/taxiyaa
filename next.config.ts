@@ -5,10 +5,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion"],
+    optimizePackageImports: ["lucide-react"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    // Next 16 only serves qualities on this allow-list (default [75]). 70 is for
+    // the full-bleed hero slides, where the extra compression is invisible.
+    qualities: [70, 75],
     minimumCacheTTL: 2592000,
   },
   async headers() {

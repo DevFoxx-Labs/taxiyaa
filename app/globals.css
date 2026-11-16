@@ -114,6 +114,64 @@ body {
   animation-play-state: paused;
 }
 
+/*
+ * Scroll reveal (SEO-05 / SEO-08)
+ *
+ * Replaces framer-motion's `whileInView={{ opacity: 1, y: 0 }}` pattern, which
+ * shipped `style="opacity:0"` into the prerendered HTML and so held the paint
+ * hostage to hydration. Here the content is visible by default and the reveal
+ * is layered on only where CSS scroll-driven animations exist, so a browser
+ * that lacks them (or a user who asked for reduced motion, or a bot) simply
+ * sees the finished state. No JavaScript, no hydration dependency.
+ */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+/*
+ * Enter animation for conditionally mounted UI — dropdowns, the mobile drawer,
+ * accordion bodies, the lightbox (SEO-08).
+ *
+ * This replaces framer-motion's <AnimatePresence>. The trade-off is deliberate:
+ * elements animate in but disappear immediately instead of fading out, because
+ * an exit animation requires keeping the node mounted, which is the entire
+ * reason framer-motion was in the critical bundle. 0.2 s of exit fade is not
+ * worth ~80 KB of JavaScript on every page load.
+ */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop-in {
+    animation: pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

@@ -1,16 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
-import { Phone, Menu, X, ShieldCheck, ChevronRight, ChevronDown, Car, Compass, Layers, Info, HelpCircle, PhoneCall } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Phone, Menu, X, ShieldCheck, ChevronRight, ChevronDown, Car, Compass, Layers, PhoneCall } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
+import { useBookingModal } from "@/components/BookingModalProvider";
 
-interface NavbarProps {
-  onOpenBookingModal: (service?: string) => void;
-}
-
-export default function Navbar({ onOpenBookingModal }: NavbarProps) {
+export default function Navbar() {
+  const { openBookingModal } = useBookingModal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
@@ -92,13 +90,12 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
         <div className="flex items-center justify-between h-20">
           {/* Logo Image */}
           <Link href="/" className="flex items-center gap-2 group">
-            <img
+            <Image
               src={siteConfig.logo.light}
               alt="Taxiyaa Travels Logo"
               width={180}
               height={48}
               loading="eager"
-              decoding="async"
               className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
             />
           </Link>
@@ -126,15 +123,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
                   }`}
                 />
               </button>
-              <AnimatePresence>
+              
                 {activeDropdown === "vehicles" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute top-full left-0 w-72 bg-[#13151b] border border-[#1e222d] rounded-2xl shadow-2xl p-3 space-y-1 z-50"
-                  >
+                  <div className="pop-in absolute top-full left-0 w-72 bg-[#13151b] border border-[#1e222d] rounded-2xl shadow-2xl p-3 space-y-1 z-50">
                     <div className="px-3 py-1.5 border-b border-[#1e222d] mb-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#FAB304]">
                       <Car className="w-3.5 h-3.5" />
                       <span>Sanitized Fleet Options</span>
@@ -149,9 +140,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
                         {item.name}
                       </Link>
                     ))}
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+              
             </div>
 
             {/* Services Dropdown */}
@@ -168,15 +159,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
                   }`}
                 />
               </button>
-              <AnimatePresence>
+              
                 {activeDropdown === "services" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute top-full left-0 w-72 bg-[#13151b] border border-[#1e222d] rounded-2xl shadow-2xl p-3 space-y-1 z-50 max-h-[75vh] overflow-y-auto"
-                  >
+                  <div className="pop-in absolute top-full left-0 w-72 bg-[#13151b] border border-[#1e222d] rounded-2xl shadow-2xl p-3 space-y-1 z-50 max-h-[75vh] overflow-y-auto">
                     <div className="px-3 py-1.5 border-b border-[#1e222d] mb-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#FAB304]">
                       <Layers className="w-3.5 h-3.5" />
                       <span>Travel Services</span>
@@ -191,9 +176,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
                         {item.name}
                       </Link>
                     ))}
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+              
             </div>
 
             {/* Outstation Routes Dropdown */}
@@ -210,15 +195,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
                   }`}
                 />
               </button>
-              <AnimatePresence>
+              
                 {activeDropdown === "routes" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute top-full left-0 w-72 bg-[#13151b] border border-[#1e222d] rounded-2xl shadow-2xl p-3 space-y-1 z-50"
-                  >
+                  <div className="pop-in absolute top-full left-0 w-72 bg-[#13151b] border border-[#1e222d] rounded-2xl shadow-2xl p-3 space-y-1 z-50">
                     <div className="px-3 py-1.5 border-b border-[#1e222d] mb-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#FAB304]">
                       <Compass className="w-3.5 h-3.5" />
                       <span>Popular Expressways & Circuits</span>
@@ -233,9 +212,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
                         {item.name}
                       </Link>
                     ))}
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+              
             </div>
 
             <Link
@@ -267,25 +246,17 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
               <Phone className="w-3.5 h-3.5 text-[#FAB304]" />
               <span>Call Now</span>
             </a>
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              onClick={() => onOpenBookingModal()}
-              className="btn-nova-neon px-5 py-2.5 text-xs uppercase font-extrabold flex items-center gap-1.5"
-            >
+            <button onClick={() => openBookingModal()} className="btn-nova-neon px-5 py-2.5 text-xs uppercase font-extrabold flex items-center gap-1.5">
               <span>Book Ride</span>
               <ChevronRight className="w-4 h-4" />
-            </motion.button>
+            </button>
           </div>
 
           {/* Mobile Menu Trigger */}
           <div className="lg:hidden flex items-center gap-2.5">
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={() => onOpenBookingModal()}
-              className="btn-nova-neon px-3.5 py-2 text-xs uppercase font-black"
-            >
+            <button onClick={() => openBookingModal()} className="btn-nova-neon px-3.5 py-2 text-xs uppercase font-black">
               Book
-            </motion.button>
+            </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2.5 rounded-xl bg-[#13151b] border border-[#1e222d] text-slate-300 hover:text-white"
@@ -298,15 +269,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
       </div>
 
       {/* Mobile Drawer Navigation with Accordion Categories */}
-      <AnimatePresence>
+      
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden bg-[#13151b] border-b border-[#1e222d] px-4 pt-3 pb-6 space-y-3 max-h-[82vh] overflow-y-auto"
-          >
+          <div className="pop-in lg:hidden bg-[#13151b] border-b border-[#1e222d] px-4 pt-3 pb-6 space-y-3 max-h-[82vh] overflow-y-auto">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
@@ -425,9 +390,9 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
                 <span>Call Hotline +91 63927 67985</span>
               </a>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      
     </header>
   );
 }

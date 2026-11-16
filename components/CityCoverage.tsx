@@ -1,5 +1,3 @@
-"use client";
-
 import { MapPin, Globe, CheckCircle2 } from "lucide-react";
 
 export default function CityCoverage() {

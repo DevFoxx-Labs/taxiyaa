@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { routesData, getRouteBySlug } from "@/data/routesData";
-import RouteDetailClient from "./RouteDetailClient";
+import RouteDetail from "./RouteDetail";
+import BookingModalProvider from "@/components/BookingModalProvider";
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/siteConfig";
 import { indexablePage, metaDescription, pageTitle } from "@/lib/seo";
@@ -149,7 +150,9 @@ export default async function RoutePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <RouteDetailClient routeItem={routeItem} />
+      <BookingModalProvider>
+        <RouteDetail routeItem={routeItem} />
+      </BookingModalProvider>
     </>
   );
 }

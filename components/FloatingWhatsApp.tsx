@@ -1,19 +1,14 @@
-"use client";
-
 import { MessageSquare, Phone } from "lucide-react";
+import { phoneLinks, siteConfig, whatsappLink } from "@/data/siteConfig";
 
-interface FloatingWhatsAppProps {
-  onOpenBookingModal: () => void;
-}
-
-export default function FloatingWhatsApp({ onOpenBookingModal }: FloatingWhatsAppProps) {
+export default function FloatingWhatsApp() {
   return (
     <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
       {/* Phone Call Trigger */}
       <a
-        href="tel:+916392767985"
+        href={phoneLinks.primaryTel}
         className="w-12 h-12 rounded-full bg-[#13151b] border-2 border-[#1e222d] text-[#FAB304] flex items-center justify-center shadow-xl hover:scale-110 transition-transform"
-        title="Call Taxiyaa Hotline"
+        title={`Call ${siteConfig.name} Hotline`}
         aria-label="Call Taxiyaa Hotline"
       >
         <Phone className="w-5 h-5" />
@@ -21,7 +16,7 @@ export default function FloatingWhatsApp({ onOpenBookingModal }: FloatingWhatsAp
 
       {/* WhatsApp Button */}
       <a
-        href="https://wa.me/916392767985?text=Hello%20Taxiyaa!%20I%20want%20to%20book%20a%20cab."
+        href={whatsappLink("Hello Taxiyaa! I want to book a cab.")}
         target="_blank"
         rel="noopener noreferrer"
         className="w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform relative group"

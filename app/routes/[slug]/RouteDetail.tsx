@@ -1,24 +1,21 @@
-"use client";
-
-import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-import BookingModal from "@/components/BookingModal";
+import BookNowButton from "@/components/BookNowButton";
 import { RouteItem } from "@/data/routesData";
-import { MapPin, Clock, ShieldCheck, ChevronRight, Phone, ArrowLeft, Car, HelpCircle, Compass } from "lucide-react";
+import { MapPin, Clock, ShieldCheck, Phone, ArrowLeft, Car, HelpCircle, Compass } from "lucide-react";
 
-interface RouteDetailClientProps {
+interface RouteDetailProps {
   routeItem: RouteItem;
 }
 
-export default function RouteDetailClient({ routeItem }: RouteDetailClientProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+export default function RouteDetail({ routeItem }: RouteDetailProps) {
 
   return (
     <main className="min-h-screen bg-[#0b0c10] text-slate-100 flex flex-col selection:bg-[#FAB304] selection:text-[#0b0c10]">
-      <Navbar onOpenBookingModal={() => setIsModalOpen(true)} />
+      <Navbar />
 
       {/* Hero Header */}
       <section className="relative py-20 bg-nova-dark border-b border-[#1e222d] overflow-hidden">
@@ -49,13 +46,7 @@ export default function RouteDetailClient({ routeItem }: RouteDetailClientProps)
             </h1>
 
             <div className="pt-4 flex flex-wrap items-center gap-4">
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="btn-nova-neon px-8 py-4 uppercase text-xs font-extrabold flex items-center gap-2"
-              >
-                <span>Book This Route</span>
-                <ChevronRight className="w-4 h-4 stroke-[3]" />
-              </button>
+              <BookNowButton label="Book This Route" service={`Outstation - ${routeItem.title}`} />
               <a
                 href="tel:+916392767985"
                 className="px-6 py-4 rounded-lg border border-[#1e222d] bg-[#13151b] text-slate-200 text-xs font-bold uppercase hover:border-[#FAB304] transition-colors flex items-center gap-2"
@@ -76,14 +67,12 @@ export default function RouteDetailClient({ routeItem }: RouteDetailClientProps)
             <div className="lg:col-span-8 space-y-10">
               {/* Image Banner */}
               <div className="rounded-2xl overflow-hidden border border-[#1e222d] shadow-2xl h-80 relative">
-                <img
+                <Image
                   src={routeItem.heroImage}
                   alt={routeItem.title}
-                  width={800}
-                  height={320}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#13151b] via-transparent to-transparent" />
               </div>
@@ -192,13 +181,11 @@ export default function RouteDetailClient({ routeItem }: RouteDetailClientProps)
                   </div>
                 </div>
 
-                <button
-                  onClick={() => setIsModalOpen(true)}
+                <BookNowButton
+                  label={`Book ${routeItem.title}`}
+                  service={`Outstation - ${routeItem.title}`}
                   className="btn-nova-neon w-full py-4 uppercase text-xs font-black tracking-wider flex items-center justify-center gap-2"
-                >
-                  <span>Book {routeItem.title}</span>
-                  <ChevronRight className="w-4 h-4 stroke-[3]" />
-                </button>
+                />
 
                 <div className="pt-2 text-center">
                   <a
@@ -216,13 +203,7 @@ export default function RouteDetailClient({ routeItem }: RouteDetailClientProps)
       </section>
 
       <Footer />
-      <FloatingWhatsApp onOpenBookingModal={() => setIsModalOpen(true)} />
-
-      <BookingModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        defaultService={`Outstation - ${routeItem.title}`}
-      />
+      <FloatingWhatsApp />
     </main>
   );
 }

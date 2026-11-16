@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { servicesData, getServiceBySlug } from "@/data/servicesData";
-import ServiceDetailClient from "./ServiceDetailClient";
+import ServiceDetail from "./ServiceDetail";
+import BookingModalProvider from "@/components/BookingModalProvider";
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/siteConfig";
 import { indexablePage, metaDescription, pageTitle } from "@/lib/seo";
@@ -137,7 +138,9 @@ export default async function ServicePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ServiceDetailClient service={service} />
+      <BookingModalProvider>
+        <ServiceDetail service={service} />
+      </BookingModalProvider>
     </>
   );
 }

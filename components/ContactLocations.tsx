@@ -1,6 +1,4 @@
-"use client";
-
-import { MapPin, Phone, Mail, Clock, ShieldCheck, MessageSquare } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, MessageSquare } from "lucide-react";
 
 export default function ContactLocations() {
   return (

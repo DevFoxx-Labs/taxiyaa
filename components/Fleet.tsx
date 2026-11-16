@@ -1,13 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Users, Briefcase, ChevronRight, ShieldCheck, Car } from "lucide-react";
+import Image from "next/image";
+import { Users, Briefcase, ChevronRight, Car } from "lucide-react";
+import { useBookingModal } from "@/components/BookingModalProvider";
 
-interface FleetProps {
-  onOpenBookingModal?: (service?: string) => void;
-}
-
-export default function Fleet({ onOpenBookingModal }: FleetProps) {
+export default function Fleet() {
+  const { openBookingModal } = useBookingModal();
   const vehicles = [
     {
       name: "Swift Dzire / Toyota Etios",
@@ -81,13 +79,7 @@ export default function Fleet({ onOpenBookingModal }: FleetProps) {
       <div className="absolute top-1/2 left-0 w-96 h-96 bg-[#FAB304]/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-16 space-y-3"
-        >
+        <div className="reveal text-center max-w-3xl mx-auto mb-16 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#0b0c10] border border-[#FAB304]/30 text-[#FAB304] text-xs font-black uppercase tracking-wider shadow-lg">
             <Car className="w-3.5 h-3.5" />
             <span>OUR SANITIZED FLEET</span>
@@ -98,28 +90,18 @@ export default function Fleet({ onOpenBookingModal }: FleetProps) {
           <p className="text-xs sm:text-sm text-slate-400 font-medium">
             From executive sedans to Force Urbania vans, Maharaja 1x1 VIP recliners, Mercedes luxury cars, and 56-seater buses with washroom facilities.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {vehicles.map((v, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
-              whileHover={{ y: -6 }}
-              className="card-nova overflow-hidden flex flex-col justify-between group transition-all duration-300 hover:border-[#FAB304]/60 hover:shadow-[0_10px_25px_rgba(250,179,4,0.12)]"
-            >
+            <div key={idx} className="reveal card-nova overflow-hidden flex flex-col justify-between group transition-all duration-300 hover:border-[#FAB304]/60 hover:shadow-[0_10px_25px_rgba(250,179,4,0.12)]">
               <div className="relative h-44 border-b border-[#1e222d] overflow-hidden">
-                <img
+                <Image
                   src={v.image}
                   alt={v.name}
-                  width={400}
-                  height={220}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#13151b] via-[#13151b]/40 to-transparent" />
                 <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0b0c10]/90 text-[#FAB304] text-[10px] font-black uppercase border border-[#1e222d] backdrop-blur-md">
@@ -140,19 +122,15 @@ export default function Fleet({ onOpenBookingModal }: FleetProps) {
                 </div>
 
                 <div className="pt-3 border-t border-[#1e222d] flex items-center justify-end">
-                  {onOpenBookingModal && (
-                    <motion.button
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => onOpenBookingModal(`Vehicle - ${v.name}`)}
-                      className="btn-nova-neon px-4 py-2 text-xs uppercase font-extrabold flex items-center gap-1"
-                    >
+                  {(
+                    <button onClick={() => openBookingModal(`Vehicle - ${v.name}`)} className="btn-nova-neon px-4 py-2 text-xs uppercase font-extrabold flex items-center gap-1">
                       <span>Book Now</span>
                       <ChevronRight className="w-3.5 h-3.5" />
-                    </motion.button>
+                    </button>
                   )}
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

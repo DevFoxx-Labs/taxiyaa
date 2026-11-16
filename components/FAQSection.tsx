@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { HelpCircle, ChevronDown } from "lucide-react";
 
 export default function FAQSection() {
@@ -62,13 +61,7 @@ export default function FAQSection() {
       <div className="absolute bottom-1/3 left-0 w-80 h-80 bg-[#FAB304]/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-16 space-y-3"
-        >
+        <div className="reveal text-center max-w-3xl mx-auto mb-16 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#13151b] border border-[#FAB304]/30 text-[#FAB304] text-xs font-black uppercase tracking-wider shadow-lg">
             <HelpCircle className="w-4 h-4" /> FREQUENTLY ASKED QUESTIONS
           </div>
@@ -78,20 +71,13 @@ export default function FAQSection() {
           <p className="text-xs sm:text-sm text-slate-400 font-medium">
             Clear answers on fares, vehicle amenities, outstation rules, and booking procedures.
           </p>
-        </motion.div>
+        </div>
 
         <div className="space-y-4">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.06 }}
-                className="card-nova overflow-hidden transition-all duration-300 border border-[#1e222d] hover:border-[#FAB304]/40"
-              >
+              <div key={index} className="reveal card-nova overflow-hidden transition-all duration-300 border border-[#1e222d] hover:border-[#FAB304]/40">
                 <button
                   onClick={() => toggleFAQ(index)}
                   className="w-full p-5 text-left flex items-center justify-between gap-4 focus:outline-none group"
@@ -111,20 +97,14 @@ export default function FAQSection() {
                   />
                 </button>
 
-                <AnimatePresence>
+                
                   {isOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-300 font-medium leading-relaxed border-t border-[#1e222d]/60 bg-[#0b0c10]/40"
-                    >
+                    <div className="pop-in px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-300 font-medium leading-relaxed border-t border-[#1e222d]/60 bg-[#0b0c10]/40">
                       {faq.answer}
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
-              </motion.div>
+                
+              </div>
             );
           })}
         </div>

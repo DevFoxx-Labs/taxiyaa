@@ -1,7 +1,4 @@
-"use client";
-
 import { Zap, ShieldCheck, DollarSign, Award, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function FeatureHighlights() {
   const features = [
@@ -42,15 +39,7 @@ export default function FeatureHighlights() {
           {features.map((item, index) => {
             const IconComponent = item.icon;
             return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                className="card-nova p-6 flex flex-col justify-between group relative overflow-hidden border border-[#1e222d] hover:border-[#FAB304]/60 shadow-xl"
-              >
+              <div key={index} className="reveal card-nova p-6 flex flex-col justify-between group relative overflow-hidden border border-[#1e222d] hover:border-[#FAB304]/60 shadow-xl">
                 {/* Decorative Glowing Accent Bar */}
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#FAB304]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
@@ -76,7 +65,7 @@ export default function FeatureHighlights() {
                   <Sparkles className="w-3.5 h-3.5 animate-pulse" />
                   <span className="uppercase tracking-wider">Taxiyaa Guarantee</span>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>

@@ -1,5 +1,3 @@
-"use client";
-
 import { ShieldCheck, Star } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 

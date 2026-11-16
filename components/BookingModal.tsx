@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { X, Send, Phone, Calendar, MapPin, User, Mail, Car, CheckCircle } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -38,22 +37,11 @@ export default function BookingModal({
     setSubmitted(true);
   };
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b0c10]/90 backdrop-blur-md"
-        >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className="bg-[#13151b] border border-[#1e222d] rounded-2xl w-full max-w-xl p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto text-white"
-          >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b0c10]/90 backdrop-blur-md">
+          <div className="pop-in bg-[#13151b] border border-[#1e222d] rounded-2xl w-full max-w-xl p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto text-white">
             {/* Close Button */}
             <button
               onClick={onClose}
@@ -243,10 +231,8 @@ export default function BookingModal({
                 </form>
               </div>
             )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
   );
 }
 

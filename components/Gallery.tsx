@@ -1,7 +1,7 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Camera } from "lucide-react";
 
 export default function Gallery() {
@@ -48,13 +48,7 @@ export default function Gallery() {
       <div className="absolute top-1/3 left-1/4 w-80 h-80 bg-[#FAB304]/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-12 space-y-3"
-        >
+        <div className="reveal text-center max-w-3xl mx-auto mb-12 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#0b0c10] border border-[#FAB304]/30 text-[#FAB304] text-xs font-black uppercase tracking-wider shadow-lg">
             <Camera className="w-3.5 h-3.5" />
             <span>GALLERY & VISUALS</span>
@@ -87,29 +81,18 @@ export default function Gallery() {
               </button>
             ))}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="popLayout">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          
             {filteredPhotos.map((photo, idx) => (
-              <motion.div
-                key={idx}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.85 }}
-                transition={{ duration: 0.4 }}
-                whileHover={{ y: -6 }}
-                className="card-nova overflow-hidden relative group h-64 border border-[#1e222d] transition-all duration-300 hover:border-[#FAB304]/60 hover:shadow-[0_10px_25px_rgba(250,179,4,0.15)]"
-              >
-                <img
+              <div key={idx} className="reveal card-nova overflow-hidden relative group h-64 border border-[#1e222d] transition-all duration-300 hover:border-[#FAB304]/60 hover:shadow-[0_10px_25px_rgba(250,179,4,0.15)]">
+                <Image
                   src={photo.url}
                   alt={photo.title}
-                  width={400}
-                  height={256}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c10] via-transparent to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
                 <div className="absolute bottom-4 left-4 right-4">
@@ -118,10 +101,10 @@ export default function Gallery() {
                   </span>
                   <h3 className="text-base font-black text-white uppercase">{photo.title}</h3>
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </AnimatePresence>
-        </motion.div>
+          
+        </div>
       </div>
     </section>
   );

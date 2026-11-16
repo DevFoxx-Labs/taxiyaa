@@ -1,5 +1,4 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, ArrowRight, Calendar, User } from "lucide-react";
 
@@ -62,14 +61,12 @@ export default function TravelGuides() {
           {articles.map((art, idx) => (
             <div key={idx} className="card-nova overflow-hidden flex flex-col justify-between group border border-[#1e222d]">
               <div className="relative h-44 border-b border-[#1e222d]">
-                <img
+                <Image
                   src={art.image}
                   alt={art.title}
-                  width={400}
-                  height={176}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#13151b] via-[#13151b]/40 to-transparent" />
                 <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0b0c10]/90 text-[#FAB304] text-[10px] font-black uppercase border border-[#1e222d]">
