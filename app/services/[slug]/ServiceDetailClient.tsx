@@ -182,8 +182,8 @@ export default function ServiceDetailClient({ service }: ServiceDetailClientProp
                     <span className="text-white font-black">₹0 Surge</span>
                   </div>
                   <div className="flex items-center justify-between text-xs font-bold text-slate-300">
-                    <span>Rating</span>
-                    <span className="text-amber-400 font-bold">4.9 ★</span>
+                    <span>Languages</span>
+                    <span className="text-white font-black">Hindi / English / Marathi</span>
                   </div>
                 </div>
 

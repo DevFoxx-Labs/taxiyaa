@@ -2,8 +2,13 @@
 
 import { motion } from "framer-motion";
 import { Star, Quote, CheckCircle2 } from "lucide-react";
+import RatingBadge from "@/components/RatingBadge";
+import { siteConfig } from "@/data/siteConfig";
 
 export default function Reviews() {
+  // UNVERIFIED claims are gated on config rather than hardcoded (SEO-01).
+  const { passengersServed } = siteConfig.stats;
+
   const reviews = [
     {
       name: "Rohan Mehta",
@@ -44,20 +49,15 @@ export default function Reviews() {
           transition={{ duration: 0.6 }}
           className="text-center max-w-3xl mx-auto mb-16 space-y-3"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#13151b] border border-[#FAB304]/30 shadow-lg">
-            <div className="flex text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
-              ))}
-            </div>
-            <span className="text-xs font-black text-white">4.9 / 5 Rating on Google & Justdial</span>
-          </div>
+          <RatingBadge />
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white uppercase tracking-tight">
             WHAT OUR RIDERS SAY
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 font-medium">
-            Over 10,000+ satisfied passengers trust Taxiyaa for local cab rentals, airport drops & outstation journeys.
+            {passengersServed !== null
+              ? `Over ${passengersServed.toLocaleString("en-IN")} passengers trust Taxiyaa for local cab rentals, airport drops & outstation journeys.`
+              : "Riders across Mumbai use Taxiyaa for local cab rentals, CSMIA airport drops & outstation journeys."}
           </p>
         </motion.div>
 
@@ -83,7 +83,7 @@ export default function Reviews() {
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-300 font-medium italic leading-relaxed">
-                  "{rev.comment}"
+                  &ldquo;{rev.comment}&rdquo;
                 </p>
               </div>
 

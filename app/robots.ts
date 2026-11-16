@@ -1,22 +1,15 @@
 import { MetadataRoute } from 'next';
+import { siteConfig } from '@/data/siteConfig';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://taxiyaa.com';
-
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/'],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${siteConfig.url}/sitemap.xml`,
+    host: siteConfig.url,
   };
 }
-
-
-
-
-
-

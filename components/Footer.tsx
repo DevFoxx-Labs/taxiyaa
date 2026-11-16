@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Phone, Mail, MapPin } from "lucide-react";
 import { servicesData } from "@/data/servicesData";
+import { siteConfig } from "@/data/siteConfig";
 
 export default function Footer() {
   return (
@@ -13,7 +14,7 @@ export default function Footer() {
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-block">
               <img
-                src="/taxyiaa-logo-light.webp"
+                src={siteConfig.logo.light}
                 alt="Taxiyaa Travels Logo"
                 width={180}
                 height={48}
@@ -24,7 +25,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs text-slate-400 font-normal leading-relaxed">
-              Taxiyaa is Mumbai's premier 24/7 cab rental and outstation taxi service based in Goregaon West. Providing fixed transparent fares, sanitized sedans & SUVs, CSMIA airport transfers, Force Urbania luxury vans, and Tempo Travellers.
+              Taxiyaa is Mumbai&rsquo;s premier 24/7 cab rental and outstation taxi service based in Goregaon West. Providing fixed transparent fares, sanitized sedans & SUVs, CSMIA airport transfers, Force Urbania luxury vans, and Tempo Travellers.
             </p>
 
             <div className="space-y-2 text-xs font-semibold text-slate-300">

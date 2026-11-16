@@ -1,87 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { siteConfig } from "@/data/siteConfig";
+import { BRAND_SUFFIX } from "@/lib/seo";
 import "./globals.css";
 
-const siteUrl = "https://taxiyaa.com";
+const siteUrl = siteConfig.url;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Taxiyaa | 24/7 Car Rentals, Outstation Cabs & Airport Transfers Mumbai",
-    template: "%s | Taxiyaa Goregaon West, Mumbai",
+    default: "24/7 Cabs & Outstation Taxi in Mumbai | Taxiyaa",
+    template: `%s${BRAND_SUFFIX}`,
   },
   description:
-    "Taxiyaa is Mumbai's premier 24/7 Cab Service based in Goregaon West. Guaranteed zero surge pricing for CSMIA Airport Drops, Outstation Cabs to Pune, Lonavala, Nashik, Shirdi & Goa, Force Urbania & Maharaja Tempo Travellers. Call +91 63927 67985 / +91 88085 27577.",
-  keywords: [
-    // Brand & Core Location Keywords
-    "Taxiyaa",
-    "Taxiyaa Travels",
-    "Taxiyaa Mumbai",
-    "Taxiyaa Goregaon West",
-    "Taxiyaa Cab Service",
-    "Taxiyaa Hotline",
-    "Taxiyaa Car Rental",
-    "Car Rental Goregaon West",
-    "Taxi Service Goregaon West",
-    "Cab Booking Bangur Nagar",
-    "Travel Agency Goregaon West",
-    "Car Rental Andheri West",
-    "Cab Booking Malad West",
-    "Taxi Service BKC Mumbai",
-    "24/7 Taxi Service Mumbai",
-    // Airport Transfer Keywords
-    "CSMIA Mumbai Airport Taxi",
-    "Mumbai Airport Terminal 2 Cab",
-    "Mumbai Airport Terminal 1 Taxi",
-    "Airport Drop Taxi Goregaon",
-    "Mumbai Airport Pickup Cab",
-    "Flat Rate Airport Taxi Mumbai",
-    // Outstation Cab Keywords
-    "Outstation Cab Mumbai",
-    "Mumbai to Pune Cab Service",
-    "Mumbai to Lonavala Taxi",
-    "Mumbai to Nashik Taxi",
-    "Mumbai to Shirdi Cab",
-    "Samruddhi Mahamarg Shirdi Taxi",
-    "Mumbai to Goa Outstation Taxi",
-    "Mumbai to Mahabaleshwar Cab",
-    "Mumbai to Surat Taxi",
-    "One Way Outstation Drop Mumbai",
-    // Fleet & Minibus Hiring Keywords
-    "Tempo Traveller 12 Seater Mumbai",
-    "Tempo Traveller 17 Seater Mumbai",
-    "Maharaja Tempo Traveller 1x1 Recliner",
-    "Force Urbania Monocoque Van Hire Mumbai",
-    "Innova Crysta Cab Rental Mumbai",
-    "Ertiga SUV Car Rental Mumbai",
-    "Mercedes Luxury Car Hire Mumbai",
-    "BMW Luxury Car Hire Mumbai",
-    "Toyota Fortuner Rental Mumbai",
-    "Bus Rental with Washroom Mumbai",
-    "20 Seater Minibus Booking Mumbai",
-    "Volvo Coach Rental Mumbai",
-    // Tour & Event Packages Keywords
-    "Ashtavinayak 8 Ganesh Tour Package",
-    "3 Jyotirlinga Tour Package from Mumbai",
-    "Wedding Groom Car Rental Mumbai",
-    "Corporate Employee Transportation Mumbai",
-    "Corporate Car Rental BKC Mumbai",
-    // Value Proposition Keywords
-    "Zero Surge Pricing Cab Mumbai",
-    "Fixed Fare Outstation Taxi",
-    "Sanitized Cab Service Mumbai",
-    "Pre Booked Taxi Mumbai",
-  ],
-  authors: [{ name: "Taxiyaa Travels", url: siteUrl }],
-  creator: "Taxiyaa",
-  publisher: "Taxiyaa",
+    "Book 24/7 cabs in Goregaon West & across Mumbai: CSMIA airport transfers, outstation taxis to Pune, Shirdi & Goa, Tempo Travellers. Fixed fares, zero surge.",
+  applicationName: siteConfig.legalName,
+  authors: [{ name: siteConfig.legalName, url: siteUrl }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/site.webmanifest",
   formatDetection: {
@@ -89,47 +30,30 @@ export const metadata: Metadata = {
     address: true,
     telephone: true,
   },
-  alternates: {
-    canonical: siteUrl,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
   verification: {
-    google: "TZtcnKllcjzbrVscnWV9CHHXb0cXOBih3xENMIGaWsM",
+    google: siteConfig.verification.google,
   },
+  // Canonical and robots are set per page (see lib/seo.ts > indexablePage) so
+  // that 404 and error responses do not inherit "index, follow" (SEO-14).
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: siteUrl,
-    title: "Taxiyaa | 24/7 Car Rentals, Outstation Cabs & Airport Transfers Mumbai",
-    description:
-      "Top-rated 24/7 Car Rentals, Outstation Cabs to Pune & Goa, CSMIA Airport Transfers in Goregaon West & Mumbai. Fixed rates with zero surge pricing. Call +91 63927 67985 / +91 88085 27577.",
-    siteName: "Taxiyaa Travels",
-    images: [
-      {
-        url: `${siteUrl}/taxyiaa-logo-light.webp`,
-        width: 1200,
-        height: 630,
-        alt: "Taxiyaa Travels Mumbai Cab Service",
-      },
-    ],
+    siteName: siteConfig.legalName,
+    // og:image comes from app/opengraph-image.tsx and the colocated OG images
+    // on the route/service segments, so declared and real dimensions always
+    // match (SEO-03).
   },
   twitter: {
     card: "summary_large_image",
-    title: "Taxiyaa | 24/7 Car Rentals & Outstation Cabs Mumbai",
+    title: "24/7 Cabs & Outstation Taxi in Mumbai | Taxiyaa",
     description:
-      "Top-rated 24/7 Car Rentals, Outstation Cabs, CSMIA Airport Transfers in Goregaon West & Mumbai. Call +91 63927 67985.",
-    images: [`${siteUrl}/taxyiaa-logo-light.webp`],
+      "CSMIA airport transfers, outstation cabs to Pune, Shirdi & Goa, Force Urbania and Tempo Travellers. Fixed fares with zero surge pricing.",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: siteConfig.theme.background,
 };
 
 export default function RootLayout({
@@ -137,54 +61,47 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Rich Schema.org Multi-Entity JSON-LD for Search Engines
+  // Organisation + WebSite JSON-LD.
+  //
+  // Deliberately no aggregateRating here: self-serving review markup on your own
+  // LocalBusiness/Organization node is disallowed by Google's structured-data
+  // policy (SEO-01). Ratings may be shown as plain UI text once the owner
+  // confirms the real Google Business Profile figures.
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": ["TaxiService", "TravelAgency", "AutoRental", "LocalBusiness"],
         "@id": `${siteUrl}/#organization`,
-        name: "Taxiyaa",
-        alternateName: [
-          "Taxiyaa Travels",
-          "Taxiyaa Mumbai",
-          "Taxiyaa Goregaon West",
-          "Taxiyaa Cab Services",
-        ],
+        name: siteConfig.name,
+        alternateName: [...siteConfig.alternateNames],
         url: siteUrl,
-        logo: `${siteUrl}/taxyiaa-logo-light.webp`,
-        image: `${siteUrl}/taxyiaa-logo-light.webp`,
+        logo: `${siteUrl}${siteConfig.logo.light}`,
+        image: `${siteUrl}${siteConfig.logo.light}`,
         description:
-          "Taxiyaa provides top-rated 24/7 Car Rentals, Outstation Taxis to Pune, Lonavala, Nashik & Goa, CSMIA Airport Transfers, Force Urbania & Luxury Tempo Travellers in Goregaon West & Mumbai.",
-        telephone: ["+91-6392767985", "+91-8808527577"],
-        email: "support@taxiyaa.com",
-        priceRange: "₹₹",
-        paymentAccepted: ["Cash", "Credit Card", "Debit Card", "UPI", "Net Banking"],
-        currenciesAccepted: "INR",
+          "Taxiyaa provides 24/7 car rentals, outstation taxis to Pune, Lonavala, Nashik & Goa, CSMIA airport transfers, Force Urbania and luxury Tempo Travellers in Goregaon West & Mumbai.",
+        telephone: [siteConfig.phones.primary.e164, siteConfig.phones.secondary.e164],
+        email: siteConfig.email,
+        priceRange: siteConfig.priceRange,
+        paymentAccepted: [...siteConfig.paymentAccepted],
+        currenciesAccepted: siteConfig.currency,
         address: {
           "@type": "PostalAddress",
-          streetAddress:
-            "Kaveri Mahima Soc, Maharaja Agrasen Marg, Bangur Nagar",
-          addressLocality: "Goregaon West, Mumbai",
-          addressRegion: "Maharashtra",
-          postalCode: "400104",
-          addressCountry: "IN",
+          streetAddress: siteConfig.address.streetAddress,
+          addressLocality: siteConfig.address.locality,
+          addressRegion: siteConfig.address.region,
+          postalCode: siteConfig.address.postalCode,
+          addressCountry: siteConfig.address.country,
         },
         geo: {
           "@type": "GeoCoordinates",
-          latitude: 19.1677,
-          longitude: 72.8144,
+          latitude: siteConfig.geo.latitude,
+          longitude: siteConfig.geo.longitude,
         },
-        areaServed: [
-          { "@type": "City", name: "Mumbai" },
-          { "@type": "City", name: "Thane" },
-          { "@type": "City", name: "Navi Mumbai" },
-          { "@type": "City", name: "Pune" },
-          { "@type": "City", name: "Nashik" },
-          { "@type": "City", name: "Lonavala" },
-          { "@type": "City", name: "Shirdi" },
-          { "@type": "State", name: "Goa" },
-        ],
+        areaServed: siteConfig.areaServed.map((area) => ({
+          "@type": area.type,
+          name: area.name,
+        })),
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: [
@@ -199,26 +116,19 @@ export default function RootLayout({
           opens: "00:00",
           closes: "23:59",
         },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.9",
-          reviewCount: "480",
-          bestRating: "5",
-          worstRating: "1",
-        },
         contactPoint: [
           {
             "@type": "ContactPoint",
-            telephone: "+91-6392767985",
-            contactType: "reservations",
-            availableLanguage: ["English", "Hindi", "Marathi"],
+            telephone: siteConfig.phones.primary.e164,
+            contactType: siteConfig.phones.primary.role,
+            availableLanguage: [...siteConfig.languages],
             areaServed: "IN",
           },
           {
             "@type": "ContactPoint",
-            telephone: "+91-8808527577",
-            contactType: "customer service",
-            availableLanguage: ["English", "Hindi", "Marathi"],
+            telephone: siteConfig.phones.secondary.e164,
+            contactType: siteConfig.phones.secondary.role,
+            availableLanguage: [...siteConfig.languages],
             areaServed: "IN",
           },
         ],
@@ -227,7 +137,7 @@ export default function RootLayout({
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
-        name: "Taxiyaa",
+        name: siteConfig.name,
         publisher: { "@id": `${siteUrl}/#organization` },
       },
     ],
@@ -236,14 +146,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth dark">
       <head>
-        <meta name="theme-color" content="#0b0c10" />
-        <meta name="google-site-verification" content="TZtcnKllcjzbrVscnWV9CHHXb0cXOBih3xENMIGaWsM" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/site.webmanifest" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -255,9 +157,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-
-
-
-
-

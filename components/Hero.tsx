@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Star, ShieldCheck, MapPin, Calendar, Clock, Car, ChevronRight, PhoneCall, ChevronLeft } from "lucide-react";
+import { ShieldCheck, MapPin, Calendar, Clock, Car, ChevronRight, PhoneCall, ChevronLeft } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import RatingBadge from "@/components/RatingBadge";
+import { phoneLinks, whatsappLink } from "@/data/siteConfig";
 
 interface HeroProps {
   onOpenBookingModal: (service?: string) => void;
@@ -72,7 +74,7 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
     e.preventDefault();
     const text = `Hello Taxiyaa! 🚖\n\nDirect Ride Enquiry:\n- *Trip Type*: ${tripType.toUpperCase()}\n- *Pickup*: ${pickup || "Mumbai"}\n- *Destination*: ${destination || "Outstation / Local"}\n- *Date*: ${date || "Flexible"}\n- *Time*: ${time || "Flexible"}\n- *Vehicle*: ${vehicle}`;
 
-    window.open(`https://wa.me/916392767985?text=${encodeURIComponent(text)}`, "_blank");
+    window.open(whatsappLink(text), "_blank");
   };
 
   return (
@@ -124,16 +126,7 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
           >
             {/* Rating & Active Slide Badge */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#13151b]/90 border border-[#1e222d] shadow-lg backdrop-blur-md">
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
-                  ))}
-                </div>
-                <span className="text-xs font-bold text-slate-200">
-                  4.9/5 Rated Cab Service in Mumbai
-                </span>
-              </div>
+              <RatingBadge />
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAB304]/20 border border-[#FAB304]/40 text-[#FAB304] text-xs font-extrabold uppercase tracking-wider backdrop-blur-md">
                 <span className="w-2 h-2 rounded-full bg-[#FAB304] animate-pulse" />
                 {heroSlides[currentSlide].badge}
@@ -181,7 +174,7 @@ export default function Hero({ onOpenBookingModal }: HeroProps) {
                 <ChevronRight className="w-4 h-4 stroke-[3]" />
               </button>
               <a
-                href="tel:+916392767985"
+                href={phoneLinks.primaryTel}
                 className="px-6 py-4 rounded-lg border border-[#1e222d] bg-[#13151b]/90 backdrop-blur-md hover:border-[#FAB304] text-slate-200 text-xs font-bold uppercase transition-colors flex items-center gap-2"
               >
                 <PhoneCall className="w-4 h-4 text-[#FAB304]" />

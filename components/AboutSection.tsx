@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ShieldCheck, MapPin, Phone, Info } from "lucide-react";
+import { siteConfig } from "@/data/siteConfig";
 
 export default function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -56,19 +57,43 @@ export default function AboutSection() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
+              {/* Only owner-confirmed figures are shown; unverified counts and
+                  ratings fall back to factual claims (SEO-01). */}
               <motion.div
                 whileHover={{ scale: 1.02 }}
                 className="p-4 rounded-xl bg-[#0b0c10] border border-[#1e222d] text-center space-y-1"
               >
-                <span className="text-3xl font-black text-white">10,000+</span>
-                <span className="text-[11px] font-bold text-slate-400 uppercase block">Outstation Trips</span>
+                {siteConfig.stats.passengersServed !== null ? (
+                  <>
+                    <span className="text-3xl font-black text-white">
+                      {siteConfig.stats.passengersServed.toLocaleString("en-IN")}+
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase block">Outstation Trips</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-3xl font-black text-white">24 / 7</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase block">Dispatch Desk</span>
+                  </>
+                )}
               </motion.div>
               <motion.div
                 whileHover={{ scale: 1.02 }}
                 className="p-4 rounded-xl bg-[#0b0c10] border border-[#1e222d] text-center space-y-1"
               >
-                <span className="text-3xl font-black text-[#FAB304]">4.9 ★</span>
-                <span className="text-[11px] font-bold text-slate-400 uppercase block">Google Rating</span>
+                {siteConfig.reviews.rating !== null ? (
+                  <>
+                    <span className="text-3xl font-black text-[#FAB304]">
+                      {siteConfig.reviews.rating.toFixed(1)} ★
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase block">Google Rating</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-3xl font-black text-[#FAB304]">₹0</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase block">Surge Charges</span>
+                  </>
+                )}
               </motion.div>
             </div>
           </motion.div>

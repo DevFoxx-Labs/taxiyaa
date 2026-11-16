@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Phone, Menu, X, ShieldCheck, ChevronRight, ChevronDown, Car, Compass, Layers, Info, HelpCircle, PhoneCall } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { siteConfig } from "@/data/siteConfig";
 
 interface NavbarProps {
   onOpenBookingModal: (service?: string) => void;
@@ -92,7 +93,7 @@ export default function Navbar({ onOpenBookingModal }: NavbarProps) {
           {/* Logo Image */}
           <Link href="/" className="flex items-center gap-2 group">
             <img
-              src="/taxyiaa-logo-light.webp"
+              src={siteConfig.logo.light}
               alt="Taxiyaa Travels Logo"
               width={180}
               height={48}
