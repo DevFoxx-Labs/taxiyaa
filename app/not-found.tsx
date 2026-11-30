@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { siteConfig, phoneLinks } from "@/data/siteConfig";
 import { routesData } from "@/data/routesData";
 import { servicesData } from "@/data/servicesData";
+import { telHref } from "@/lib/settings/links";
+import { getSettings } from "@/lib/settings/service";
 
 /**
  * Custom 404.
@@ -11,7 +12,10 @@ import { servicesData } from "@/data/servicesData";
  * canonical or "index, follow", which previously leaked onto this page and
  * pointed every 404 at the homepage (SEO-14).
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const contact = await getSettings("contact");
+  const primaryPhone = contact.phones[0];
+
   const topRoutes = routesData.slice(0, 6);
   const topServices = servicesData.slice(0, 6);
 
@@ -38,12 +42,14 @@ export default function NotFound() {
           >
             Back to home
           </Link>
-          <a
-            href={phoneLinks.primaryTel}
-            className="px-6 py-3 rounded-lg border border-[#1e222d] bg-[#13151b] text-slate-200 text-xs font-bold uppercase hover:border-[#FAB304] transition-colors"
-          >
-            Call {siteConfig.phones.primary.display}
-          </a>
+          {primaryPhone && (
+            <a
+              href={telHref(primaryPhone.e164)}
+              className="px-6 py-3 rounded-lg border border-[#1e222d] bg-[#13151b] text-slate-200 text-xs font-bold uppercase hover:border-[#FAB304] transition-colors"
+            >
+              Call {primaryPhone.display}
+            </a>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

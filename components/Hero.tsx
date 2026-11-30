@@ -5,7 +5,8 @@ import Image from "next/image";
 import { ShieldCheck, MapPin, Calendar, Clock, Car, ChevronRight, PhoneCall, ChevronLeft } from "lucide-react";
 import RatingBadge from "@/components/RatingBadge";
 import { useBookingModal } from "@/components/BookingModalProvider";
-import { phoneLinks, whatsappLink } from "@/data/siteConfig";
+import { usePrimaryPhone, usePrimaryWhatsapp } from "@/components/SiteSettingsProvider";
+import { telHref, whatsappHref } from "@/lib/settings/links";
 
 const heroSlides = [
   {
@@ -42,6 +43,9 @@ const heroSlides = [
 
 export default function Hero() {
   const { openBookingModal } = useBookingModal();
+  // Admin-managed numbers; the enquiry widget and the Call CTA both use them.
+  const primaryPhone = usePrimaryPhone();
+  const whatsapp = usePrimaryWhatsapp();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [tripType, setTripType] = useState<"outstation" | "local" | "airport">("outstation");
   const [pickup, setPickup] = useState("");
@@ -61,7 +65,13 @@ export default function Hero() {
     e.preventDefault();
     const text = `Hello Taxiyaa! 🚖\n\nDirect Ride Enquiry:\n- *Trip Type*: ${tripType.toUpperCase()}\n- *Pickup*: ${pickup || "Mumbai"}\n- *Destination*: ${destination || "Outstation / Local"}\n- *Date*: ${date || "Flexible"}\n- *Time*: ${time || "Flexible"}\n- *Vehicle*: ${vehicle}`;
 
-    window.open(whatsappLink(text), "_blank");
+    if (!whatsapp) {
+      // No WhatsApp number configured — fall back to the booking modal rather
+      // than opening a dead wa.me link.
+      openBookingModal();
+      return;
+    }
+    window.open(whatsappHref(whatsapp.e164, text), "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -160,7 +170,7 @@ export default function Hero() {
                 <ChevronRight className="w-4 h-4 stroke-[3]" />
               </button>
               <a
-                href={phoneLinks.primaryTel}
+                href={primaryPhone ? telHref(primaryPhone.e164) : "#contact"}
                 className="px-6 py-4 rounded-lg border border-[#1e222d] bg-[#13151b]/90 backdrop-blur-md hover:border-[#FAB304] text-slate-200 text-xs font-bold uppercase transition-colors flex items-center gap-2"
               >
                 <PhoneCall className="w-4 h-4 text-[#FAB304]" />

@@ -1,6 +1,27 @@
 import { MapPin, Phone, Mail, Clock, MessageSquare } from "lucide-react";
 
-export default function ContactLocations() {
+import { telHref, whatsappHref } from "@/lib/settings/links";
+import { getSettings } from "@/lib/settings/service";
+
+/**
+ * Server component. Address, phone numbers, email and the WhatsApp link all
+ * come from the admin panel rather than being hard-coded, so the owner can
+ * change a number without a code change.
+ */
+export default async function ContactLocations() {
+  const contact = await getSettings("contact");
+
+  const fullAddress = [
+    contact.address.streetAddress,
+    contact.address.locality,
+    contact.address.region,
+    contact.address.postalCode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const whatsapp = contact.whatsapp[0];
+
   return (
     <section id="contact" className="py-20 bg-[#13151b] border-t border-[#1e222d] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,9 +45,17 @@ export default function ContactLocations() {
                 <MapPin className="w-5 h-5" />
               </div>
               <h3 className="text-lg font-black text-white uppercase">Main Office Location</h3>
-              <p className="text-xs text-slate-300 font-medium leading-relaxed">
-                Kaveri Mahima Soc, Maharaja Agrasen Marg, Bangur Nagar, Goregaon West, Mumbai, Maharashtra 400104.
-              </p>
+              <p className="text-xs text-slate-300 font-medium leading-relaxed">{fullAddress}</p>
+              {contact.address.mapsUrl && (
+                <a
+                  href={contact.address.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-[#FAB304] hover:underline"
+                >
+                  Open in Google Maps
+                </a>
+              )}
             </div>
 
             <div className="card-nova p-6 space-y-3">
@@ -36,12 +65,17 @@ export default function ContactLocations() {
               <h3 className="text-lg font-black text-white uppercase">24/7 Booking Hotline</h3>
               <p className="text-xs text-slate-300 font-medium">Call for instant cab dispatch & outstation quotes.</p>
               <div className="space-y-1">
-                <a href="tel:+916392767985" className="text-xl font-black text-[#FAB304] block hover:underline">
-                  +91 63927 67985 (Primary / WhatsApp)
-                </a>
-                <a href="tel:+918808527577" className="text-xl font-black text-slate-300 block hover:underline">
-                  +91 88085 27577
-                </a>
+                {contact.phones.map((phone, index) => (
+                  <a
+                    key={phone.e164}
+                    href={telHref(phone.e164)}
+                    className={`text-xl font-black block hover:underline ${
+                      index === 0 ? "text-[#FAB304]" : "text-slate-300"
+                    }`}
+                  >
+                    {phone.display} ({phone.label})
+                  </a>
+                ))}
               </div>
             </div>
 
@@ -51,18 +85,25 @@ export default function ContactLocations() {
               </div>
               <h3 className="text-lg font-black text-white uppercase">Email & WhatsApp Desk</h3>
               <p className="text-xs text-slate-300 font-medium">
-                Email: <span className="text-white font-bold">support@taxiyaa.com</span>
+                Email: <span className="text-white font-bold">{contact.supportEmail}</span>
               </p>
+              {contact.bookingEmail && (
+                <p className="text-xs text-slate-300 font-medium">
+                  Bookings: <span className="text-white font-bold">{contact.bookingEmail}</span>
+                </p>
+              )}
               <div className="pt-2">
-                <a
-                  href="https://wa.me/916392767985?text=Hello%20Taxiyaa%20I%20have%20an%20enquiry"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-nova-neon inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase font-extrabold"
-                >
-                  <MessageSquare className="w-4 h-4 fill-[#0b0c10]" />
-                  <span>Chat on WhatsApp</span>
-                </a>
+                {whatsapp && (
+                  <a
+                    href={whatsappHref(whatsapp.e164, "Hello Taxiyaa, I have an enquiry")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-nova-neon inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase font-extrabold"
+                  >
+                    <MessageSquare className="w-4 h-4 fill-[#0b0c10]" />
+                    <span>Chat on WhatsApp</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>

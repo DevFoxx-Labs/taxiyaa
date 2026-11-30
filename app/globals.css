@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/*
+ * The admin panel has its own Tailwind entry point (`app/admin/admin.css`), so
+ * the shadcn/ui primitives and the admin shell must not be scanned here too —
+ * otherwise every public page would download the utilities for a panel it never
+ * renders. The public CSS budget stays the public site's own.
+ */
+@source not "../components/ui";
+@source not "../components/admin";
+@source not "./admin";
+
 :root {
   --background: #0b0c10;
   --foreground: #f8fafc;

@@ -2,9 +2,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { Phone, Mail, MapPin } from "lucide-react";
 import { servicesData } from "@/data/servicesData";
-import { siteConfig } from "@/data/siteConfig";
+import { telHref } from "@/lib/settings/links";
+import { getSettings } from "@/lib/settings/service";
 
-export default function Footer() {
+/**
+ * Server component. Contact details and the logo come from the admin panel
+ * (`platform_settings`), so updating a phone number there changes it here
+ * without a deploy. `getSettings` falls back to `data/siteConfig.ts` if the
+ * database is unreachable, so the footer can never render blank.
+ */
+export default async function Footer() {
+  const [contact, branding] = await Promise.all([
+    getSettings("contact"),
+    getSettings("branding"),
+  ]);
+
+  const addressLine = [
+    contact.address.streetAddress,
+    contact.address.locality,
+    contact.address.postalCode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return (
     <footer className="bg-[#0b0c10] border-t border-[#1e222d] text-slate-400 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,7 +33,7 @@ export default function Footer() {
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-block">
               <Image
-                src={siteConfig.logo.light}
+                src={branding.logoLight}
                 alt="Taxiyaa Travels Logo"
                 width={180}
                 height={48}
@@ -28,18 +48,25 @@ export default function Footer() {
             <div className="space-y-2 text-xs font-semibold text-slate-300">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-[#FAB304] flex-shrink-0" />
-                <span>Kaveri Mahima Soc, Bangur Nagar, Goregaon West, Mumbai 400104</span>
+                <span>{addressLine}</span>
               </div>
               <div className="flex items-start gap-2">
                 <Phone className="w-4 h-4 text-[#FAB304] flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-0.5">
-                  <a href="tel:+916392767985" className="hover:text-white font-bold">+91 63927 67985 (Hotline / WhatsApp)</a>
-                  <a href="tel:+918808527577" className="hover:text-white font-bold">+91 88085 27577</a>
+                  {contact.phones.map((phone) => (
+                    <a
+                      key={phone.e164}
+                      href={telHref(phone.e164)}
+                      className="hover:text-white font-bold"
+                    >
+                      {phone.display} ({phone.label})
+                    </a>
+                  ))}
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#FAB304] flex-shrink-0" />
-                <span>support@taxiyaa.com</span>
+                <span>{contact.supportEmail}</span>
               </div>
             </div>
           </div>

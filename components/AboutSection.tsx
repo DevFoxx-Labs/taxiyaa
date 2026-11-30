@@ -1,8 +1,13 @@
 import Image from "next/image";
 import { ShieldCheck, MapPin, Phone, Info } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
+import { telHref } from "@/lib/settings/links";
+import { getSettings } from "@/lib/settings/service";
 
-export default function AboutSection() {
+export default async function AboutSection() {
+  const contact = await getSettings("contact");
+  const primaryPhone = contact.phones[0];
+
   return (
     <section id="about" className="py-20 bg-[#13151b] border-y border-[#1e222d] relative overflow-hidden">
       {/* Background Glow */}
@@ -105,9 +110,12 @@ export default function AboutSection() {
 
             {/* CTA */}
             <div className="pt-4 flex items-center gap-4">
-              <a href="tel:+916392767985" className="reveal btn-nova-neon px-6 py-3.5 text-xs uppercase font-extrabold flex items-center gap-2">
+              <a
+                href={primaryPhone ? telHref(primaryPhone.e164) : "#contact"}
+                className="reveal btn-nova-neon px-6 py-3.5 text-xs uppercase font-extrabold flex items-center gap-2"
+              >
                 <Phone className="w-4 h-4" />
-                <span>Call +91 88085 27577</span>
+                <span>Call {primaryPhone?.display ?? "us"}</span>
               </a>
             </div>
           </div>

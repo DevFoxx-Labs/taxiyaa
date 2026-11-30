@@ -4,11 +4,16 @@ import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
 import { Phone, Menu, X, ShieldCheck, ChevronRight, ChevronDown, Car, Compass, Layers, PhoneCall } from "lucide-react";
-import { siteConfig } from "@/data/siteConfig";
 import { useBookingModal } from "@/components/BookingModalProvider";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
+import { telHref } from "@/lib/settings/links";
 
 export default function Navbar() {
   const { openBookingModal } = useBookingModal();
+  // Contact details and the logo come from the admin panel, not a hard-coded
+  // constant, so changing a number there updates every call link on the site.
+  const { contact, branding } = useSiteSettings();
+  const [primaryPhone, secondaryPhone] = contact.phones;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
@@ -67,20 +72,26 @@ export default function Navbar() {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <a
-              href="tel:+916392767985"
-              className="flex items-center gap-1 text-slate-200 hover:text-[#FAB304] transition-colors text-xs font-extrabold"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#FAB304]" />
-              <span>+91 63927 67985</span>
-            </a>
-            <span className="text-slate-600 hidden sm:inline">|</span>
-            <a
-              href="tel:+918808527577"
-              className="hidden sm:flex items-center gap-1 text-slate-200 hover:text-[#FAB304] transition-colors text-xs font-bold"
-            >
-              <span>+91 88085 27577</span>
-            </a>
+            {primaryPhone && (
+              <a
+                href={telHref(primaryPhone.e164)}
+                className="flex items-center gap-1 text-slate-200 hover:text-[#FAB304] transition-colors text-xs font-extrabold"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#FAB304]" />
+                <span>{primaryPhone.display}</span>
+              </a>
+            )}
+            {secondaryPhone && (
+              <>
+                <span className="text-slate-600 hidden sm:inline">|</span>
+                <a
+                  href={telHref(secondaryPhone.e164)}
+                  className="hidden sm:flex items-center gap-1 text-slate-200 hover:text-[#FAB304] transition-colors text-xs font-bold"
+                >
+                  <span>{secondaryPhone.display}</span>
+                </a>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -91,7 +102,7 @@ export default function Navbar() {
           {/* Logo Image */}
           <Link href="/" className="flex items-center gap-2 group">
             <Image
-              src={siteConfig.logo.light}
+              src={branding.logoLight}
               alt="Taxiyaa Travels Logo"
               width={180}
               height={48}
@@ -240,7 +251,7 @@ export default function Navbar() {
           {/* CTA Action Buttons */}
           <div className="hidden lg:flex items-center gap-3">
             <a
-              href="tel:+916392767985"
+              href={primaryPhone ? telHref(primaryPhone.e164) : "#contact"}
               className="px-4 py-2.5 rounded-lg border border-[#1e222d] bg-[#13151b] text-slate-200 text-xs font-bold hover:border-[#FAB304] transition-colors flex items-center gap-1.5"
             >
               <Phone className="w-3.5 h-3.5 text-[#FAB304]" />
@@ -383,11 +394,11 @@ export default function Navbar() {
             {/* Direct Phone CTA */}
             <div className="pt-2 border-t border-[#1e222d] flex flex-col gap-2">
               <a
-                href="tel:+916392767985"
+                href={primaryPhone ? telHref(primaryPhone.e164) : "#contact"}
                 className="w-full text-center py-3 rounded-xl border border-[#FAB304]/40 bg-[#0b0c10] text-[#FAB304] text-xs font-black uppercase flex items-center justify-center gap-2 shadow-lg"
               >
                 <PhoneCall className="w-4 h-4" />
-                <span>Call Hotline +91 63927 67985</span>
+                <span>Call Hotline {primaryPhone?.display ?? ""}</span>
               </a>
             </div>
           </div>

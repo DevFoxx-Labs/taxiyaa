@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 import { routesData, getRouteBySlug } from "@/data/routesData";
 import RouteDetail from "./RouteDetail";
 import BookingModalProvider from "@/components/BookingModalProvider";
+import SiteSettings from "@/components/SiteSettings";
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/siteConfig";
 import { indexablePage, metaDescription, pageTitle } from "@/lib/seo";
+import { getSettings } from "@/lib/settings/service";
 
 const siteUrl = siteConfig.url;
 
@@ -75,6 +77,12 @@ export default async function RoutePage({
     notFound();
   }
 
+  // The provider phone number in the structured data has to match what the
+
+  // page actually prints, so it comes from the same admin-managed settings.
+
+  const contact = await getSettings("contact");
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -102,7 +110,7 @@ export default async function RoutePage({
         provider: {
           "@type": "TaxiService",
           name: "Taxiyaa",
-          telephone: "+91-6392767985",
+          telephone: contact.phones[0]?.e164,
           url: siteUrl,
         },
         image: `${siteUrl}${routeItem.heroImage}`,
@@ -150,9 +158,11 @@ export default async function RoutePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <SiteSettings>
       <BookingModalProvider>
         <RouteDetail routeItem={routeItem} />
       </BookingModalProvider>
+      </SiteSettings>
     </>
   );
 }

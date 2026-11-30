@@ -1,11 +1,31 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/data/siteConfig";
 import { BRAND_SUFFIX } from "@/lib/seo";
+import { getSettings } from "@/lib/settings/service";
 import "./globals.css";
 
 const siteUrl = siteConfig.url;
 
-export const metadata: Metadata = {
+/**
+ * ISR for the whole public tree.
+ *
+ * The contact details and branding below are read from `platform_settings`,
+ * which would otherwise make every page dynamic and cost the LCP budget.
+ * Instead the HTML is cached and the settings Server Action calls
+ * `revalidatePath("/", "layout")`, so a save in the admin panel takes effect
+ * at once and nothing is rendered per request. The admin segment opts back out
+ * with `dynamic = "force-dynamic"`.
+ */
+export const revalidate = 3600;
+
+/**
+ * Icons and `theme-color` follow the branding set in the admin panel, so the
+ * owner can change the favicon without a deploy.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getSettings("branding");
+
+  return {
   metadataBase: new URL(siteUrl),
   title: {
     default: "24/7 Cabs & Outstation Taxi in Mumbai | Taxiyaa",
@@ -19,10 +39,10 @@ export const metadata: Metadata = {
   publisher: siteConfig.name,
   icons: {
     icon: [
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: branding.favicon, sizes: "32x32" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: branding.appleTouchIcon, sizes: "180x180" }],
   },
   manifest: "/site.webmanifest",
   formatDetection: {
@@ -50,17 +70,30 @@ export const metadata: Metadata = {
     description:
       "CSMIA airport transfers, outstation cabs to Pune, Shirdi & Goa, Force Urbania and Tempo Travellers. Fixed fares with zero surge pricing.",
   },
-};
+  };
+}
 
+/**
+ * `viewport` cannot be async, so the browser chrome colour stays on the
+ * build-time brand constant. It is a cosmetic tint, and `generateViewport`
+ * would force the whole tree out of the static cache for it.
+ */
 export const viewport: Viewport = {
   themeColor: siteConfig.theme.background,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Contact details for the structured data come from the admin panel so the
+  // markup Google reads can never drift from what the page displays.
+  const [contact, branding] = await Promise.all([
+    getSettings("contact"),
+    getSettings("branding"),
+  ]);
+
   // Organisation + WebSite JSON-LD.
   //
   // Deliberately no aggregateRating here: self-serving review markup on your own
@@ -76,27 +109,27 @@ export default function RootLayout({
         name: siteConfig.name,
         alternateName: [...siteConfig.alternateNames],
         url: siteUrl,
-        logo: `${siteUrl}${siteConfig.logo.light}`,
-        image: `${siteUrl}${siteConfig.logo.light}`,
+        logo: `${siteUrl}${branding.logoLight}`,
+        image: `${siteUrl}${branding.logoLight}`,
         description:
           "Taxiyaa provides 24/7 car rentals, outstation taxis to Pune, Lonavala, Nashik & Goa, CSMIA airport transfers, Force Urbania and luxury Tempo Travellers in Goregaon West & Mumbai.",
-        telephone: [siteConfig.phones.primary.e164, siteConfig.phones.secondary.e164],
-        email: siteConfig.email,
+        telephone: contact.phones.map((phone) => phone.e164),
+        email: contact.supportEmail,
         priceRange: siteConfig.priceRange,
         paymentAccepted: [...siteConfig.paymentAccepted],
         currenciesAccepted: siteConfig.currency,
         address: {
           "@type": "PostalAddress",
-          streetAddress: siteConfig.address.streetAddress,
-          addressLocality: siteConfig.address.locality,
-          addressRegion: siteConfig.address.region,
-          postalCode: siteConfig.address.postalCode,
-          addressCountry: siteConfig.address.country,
+          streetAddress: contact.address.streetAddress,
+          addressLocality: contact.address.locality,
+          addressRegion: contact.address.region,
+          postalCode: contact.address.postalCode,
+          addressCountry: contact.address.country,
         },
         geo: {
           "@type": "GeoCoordinates",
-          latitude: siteConfig.geo.latitude,
-          longitude: siteConfig.geo.longitude,
+          latitude: contact.address.latitude,
+          longitude: contact.address.longitude,
         },
         areaServed: siteConfig.areaServed.map((area) => ({
           "@type": area.type,
@@ -116,22 +149,13 @@ export default function RootLayout({
           opens: "00:00",
           closes: "23:59",
         },
-        contactPoint: [
-          {
-            "@type": "ContactPoint",
-            telephone: siteConfig.phones.primary.e164,
-            contactType: siteConfig.phones.primary.role,
-            availableLanguage: [...siteConfig.languages],
-            areaServed: "IN",
-          },
-          {
-            "@type": "ContactPoint",
-            telephone: siteConfig.phones.secondary.e164,
-            contactType: siteConfig.phones.secondary.role,
-            availableLanguage: [...siteConfig.languages],
-            areaServed: "IN",
-          },
-        ],
+        contactPoint: contact.phones.map((phone) => ({
+          "@type": "ContactPoint",
+          telephone: phone.e164,
+          contactType: phone.role,
+          availableLanguage: [...siteConfig.languages],
+          areaServed: "IN",
+        })),
       },
       {
         "@type": "WebSite",

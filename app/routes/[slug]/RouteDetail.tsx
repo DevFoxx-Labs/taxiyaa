@@ -5,13 +5,17 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import BookNowButton from "@/components/BookNowButton";
 import { RouteItem } from "@/data/routesData";
+import { telHref } from "@/lib/settings/links";
+import { getSettings } from "@/lib/settings/service";
 import { MapPin, Clock, ShieldCheck, Phone, ArrowLeft, Car, HelpCircle, Compass } from "lucide-react";
 
 interface RouteDetailProps {
   routeItem: RouteItem;
 }
 
-export default function RouteDetail({ routeItem }: RouteDetailProps) {
+export default async function RouteDetail({ routeItem }: RouteDetailProps) {
+  const contact = await getSettings("contact");
+  const primaryPhone = contact.phones[0];
 
   return (
     <main className="min-h-screen bg-[#0b0c10] text-slate-100 flex flex-col selection:bg-[#FAB304] selection:text-[#0b0c10]">
@@ -48,7 +52,7 @@ export default function RouteDetail({ routeItem }: RouteDetailProps) {
             <div className="pt-4 flex flex-wrap items-center gap-4">
               <BookNowButton label="Book This Route" service={`Outstation - ${routeItem.title}`} />
               <a
-                href="tel:+916392767985"
+                href={primaryPhone ? telHref(primaryPhone.e164) : "/#contact"}
                 className="px-6 py-4 rounded-lg border border-[#1e222d] bg-[#13151b] text-slate-200 text-xs font-bold uppercase hover:border-[#FAB304] transition-colors flex items-center gap-2"
               >
                 <Phone className="w-4 h-4 text-[#FAB304]" />
@@ -189,11 +193,11 @@ export default function RouteDetail({ routeItem }: RouteDetailProps) {
 
                 <div className="pt-2 text-center">
                   <a
-                    href="tel:+916392767985"
+                    href={primaryPhone ? telHref(primaryPhone.e164) : "/#contact"}
                     className="text-xs font-bold text-slate-300 hover:text-[#FAB304] flex items-center justify-center gap-1.5"
                   >
                     <Phone className="w-3.5 h-3.5 text-[#FAB304]" />
-                    <span>Call Hotline: +91 88085 27577</span>
+                    <span>Call Hotline: {primaryPhone?.display ?? ""}</span>
                   </a>
                 </div>
               </div>

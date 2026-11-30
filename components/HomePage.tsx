@@ -19,6 +19,7 @@ import ContactLocations from "@/components/ContactLocations";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import BookingModalProvider from "@/components/BookingModalProvider";
+import SiteSettings from "@/components/SiteSettings";
 
 /**
  * Server component (SEO-08). The only client boundaries below this point are
@@ -28,6 +29,9 @@ import BookingModalProvider from "@/components/BookingModalProvider";
  */
 export default function HomePage() {
   return (
+    // SiteSettings loads the admin-managed contact details and branding once
+    // and shares them with the interactive sections below the client boundary.
+    <SiteSettings>
     <BookingModalProvider>
       <main className="min-h-screen bg-[#0b0c10] text-slate-100 flex flex-col selection:bg-[#FAB304] selection:text-[#0b0c10]">
         <Navbar />
@@ -52,5 +56,6 @@ export default function HomePage() {
         <FloatingWhatsApp />
       </main>
     </BookingModalProvider>
+    </SiteSettings>
   );
 }
