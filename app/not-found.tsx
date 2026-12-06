@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { routesData } from "@/data/routesData";
+import { serviceHref } from "@/data/serviceRedirects";
 import { servicesData } from "@/data/servicesData";
 import { telHref } from "@/lib/settings/links";
 import { getSettings } from "@/lib/settings/service";
@@ -79,7 +80,7 @@ export default async function NotFound() {
               {topServices.map((service) => (
                 <li key={service.id}>
                   <Link
-                    href={`/services/${service.slug}`}
+                    href={serviceHref(service.slug)}
                     className="text-slate-300 hover:text-[#FAB304] transition-colors"
                   >
                     {service.title}

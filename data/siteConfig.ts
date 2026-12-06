@@ -10,7 +10,13 @@
  */
 
 export const siteConfig = {
-  url: "https://taxiyaa.com",
+  /**
+   * The host Vercel actually serves. The bare domain 308-redirects to www, so
+   * canonicals, the sitemap and JSON-LD must say www too; a canonical that
+   * points at a redirect splits ranking signals (SEO-24). If the primary
+   * domain is ever switched in Vercel, change this one line to match.
+   */
+  url: "https://www.taxiyaa.com",
   name: "Taxiyaa",
   legalName: "Taxiyaa Travels",
   alternateNames: [
@@ -48,6 +54,15 @@ export const siteConfig = {
     { type: "City", name: "Shirdi" },
     { type: "State", name: "Goa" },
   ] as const,
+
+  /**
+   * Official profiles of this business (Google Business Profile share link,
+   * Instagram, Facebook, JustDial, YouTube...). Published as `sameAs` in the
+   * Organization JSON-LD so Google ties the brand "Taxiyaa" to this site.
+   * Only real, owner-confirmed URLs. Empty until the owner sends them
+   * (owner-todo 2026-12-01 #6).
+   */
+  sameAs: [] as string[],
 
   languages: ["English", "Hindi", "Marathi"],
   paymentAccepted: ["Cash", "Credit Card", "Debit Card", "UPI", "Net Banking"],

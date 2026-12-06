@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/siteConfig";
+import { hasHindi, languageAlternates, type Locale } from "@/lib/i18n";
 
 /**
  * SEO text budgets.
@@ -95,8 +96,18 @@ export const indexableRobots: Metadata["robots"] = {
   },
 };
 
-/** Canonical + robots block shared by every indexable page. */
-export function indexablePage(path: string): Metadata {
+/**
+ * Canonical + robots block shared by every indexable page.
+ *
+ * `bilingual` is the English path of a page that also exists in Hindi
+ * (lib/i18n HI_PATHS). Both versions then publish the same hreflang set:
+ * en-IN, hi-IN and x-default (English). Each version's canonical is itself,
+ * never the other language (SEO-26).
+ */
+export function indexablePage(path: string, bilingual?: { enPath: string; locale: Locale }): Metadata {
+  if (bilingual && hasHindi(bilingual.enPath)) {
+    return { alternates: languageAlternates(bilingual.enPath, bilingual.locale), robots: indexableRobots };
+  }
   return {
     alternates: { canonical: canonicalUrl(path) },
     robots: indexableRobots,

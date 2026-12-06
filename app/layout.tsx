@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/data/siteConfig";
+import { JsonLd } from "@/lib/jsonld";
 import { BRAND_SUFFIX } from "@/lib/seo";
 import { getSettings } from "@/lib/settings/service";
 import "./globals.css";
@@ -28,11 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "24/7 Cabs & Outstation Taxi in Mumbai | Taxiyaa",
+    default: "Taxiyaa: 24/7 Cab Service in Mumbai & Outstation Taxi",
     template: `%s${BRAND_SUFFIX}`,
   },
+  // 150-160 characters, so Google shows it whole (SEO-16).
   description:
-    "Book 24/7 cabs in Goregaon West & across Mumbai: CSMIA airport transfers, outstation taxis to Pune, Shirdi & Goa, Tempo Travellers. Fixed fares, zero surge.",
+    "Taxiyaa is a 24/7 cab service in Mumbai: airport taxis, outstation cabs to Pune, Shirdi and Goa, tempo travellers and buses. Book on WhatsApp or call.",
   applicationName: siteConfig.legalName,
   authors: [{ name: siteConfig.legalName, url: siteUrl }],
   creator: siteConfig.name,
@@ -66,7 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
   },
   twitter: {
     card: "summary_large_image",
-    title: "24/7 Cabs & Outstation Taxi in Mumbai | Taxiyaa",
+    title: "Taxiyaa: 24/7 Cab Service in Mumbai & Outstation Taxi",
     description:
       "CSMIA airport transfers, outstation cabs to Pune, Shirdi & Goa, Force Urbania and Tempo Travellers. Fixed fares with zero surge pricing.",
   },
@@ -109,6 +111,7 @@ export default async function RootLayout({
         name: siteConfig.name,
         alternateName: [...siteConfig.alternateNames],
         url: siteUrl,
+        ...(siteConfig.sameAs.length > 0 ? { sameAs: [...siteConfig.sameAs] } : {}),
         logo: `${siteUrl}${branding.logoLight}`,
         image: `${siteUrl}${branding.logoLight}`,
         description:
@@ -170,10 +173,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className="scroll-smooth dark">
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
       </head>
       <body className="antialiased min-h-screen flex flex-col bg-[#0b0c10] text-slate-100 selection:bg-[#FAB304] selection:text-[#0b0c10]">
         {children}

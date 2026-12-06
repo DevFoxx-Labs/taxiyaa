@@ -4,6 +4,684 @@ Newest first. One entry per task. Entries are never rewritten once recorded.
 
 ---
 
+## 2026-12-06 — Number plates blurred in fleet photos
+
+**Why:** the owner asked for the number plates to be blurred.
+
+**Scope:** 4 image files only; no code, copy or data change.
+
+### Changed
+- Plates blurred (Gaussian, unreadable at full size) in
+  `assets/fleet/urbania/urbania-front.webp`, `urbania-side.webp`,
+  `assets/fleet/tempo-traveller/tempo-traveller-front.webp` and
+  `tempo-traveller-side.webp`, re-encoded from the originals (WebP q74). The
+  other photos show no plate.
+
+### Verified
+- Each blurred plate checked by eye in a zoomed crop: no characters readable.
+
+---
+
+## 2026-12-06 — Real tempo traveller photos; Maharaja traveller removed
+
+**Why:** the owner sent photos of the fleet's own tempo traveller, and said
+the Maharaja 1x1 traveller and its luxury features (Smart TV, ambient lights,
+Wi-Fi, individual AC, recliners) are not in the fleet. Today the fleet has
+this Force Urbania and this tempo traveller, so the site describes only those.
+
+**Scope:** public copy on `/`, `/hi`, `/services`, `/mumbai/tempo-traveller`
+(+ Hindi), the Goa and Jyotirlinga route pages, the header "Our vehicles"
+menu. No new endpoint, input, stored data, processor or tracker.
+
+**Threat model / privacy:**
+- **People in photos (DPDP):** the person behind the windscreen is blurred in
+  both exterior shots; the bystanders at the left of the side view are
+  cropped off.
+- **Third-party trademark:** the seat covers carry an embroidered Mercedes-Benz
+  logo. On a Force vehicle that could suggest a link to Mercedes, so the logos
+  are blurred (owner TODO 2026-12-06 #1).
+- **Consumer protection:** removed promises the fleet cannot keep (above).
+  Vehicle text now lists only what the photos show.
+- **URLs:** the catalog slug `maharaja-tempo-traveller-force-urbania` is kept,
+  so the old `/services/...` URLs still 308 to `/mumbai/tempo-traveller`.
+
+### Added
+- `assets/fleet/tempo-traveller/` — 5 WebP photos (cabin, front, seats, side,
+  ceiling), 31–46 KB each.
+- `tempoTravellerPhotos` in `data/fleetPhotos.ts`; `mumbaiPagePhotos` now maps
+  a page to a **list** of sets. The tempo traveller page shows "Inside our
+  tempo traveller" (`#photos`) then "Inside our Force Urbania" (`#photos-2`).
+
+### Changed
+- `data/servicesData.ts`: the "Maharaja Tempo Traveller & Force Urbania" entry
+  is now **"Force Urbania Van"** (badge "Premium Van"), with the Maharaja
+  vehicle, its ₹25/km rate and the luxury features removed. Tempo traveller
+  features: "push-back reclining seats" and "HD audio-visual entertainment"
+  replaced by what the photos show (leatherette seats with seat belts, AC roof
+  vents, LED cabin lights, curtains).
+- `data/mumbaiPages.ts` + `data/hi/mumbaiPages.ts`: tempo traveller page lead,
+  facts, "Tempo traveller or Force Urbania?" section and FAQs rewritten.
+- `components/landing/home-copy.ts`, `home-more-copy.ts`, `content.ts`: the
+  Maharaja row is gone from the home fleet table (EN + HI); the FAQ is now
+  "tempo traveller vs Force Urbania"; the guide card, package and fleet-card
+  text no longer name the Maharaja.
+- `data/routesData.ts`: Goa → "Force Urbania, Premium Van (13 Seats)";
+  Jyotirlinga → "Tempo Traveller, Group Minibus (17 Seats)". Hindi type labels
+  updated in `route-page.tsx` and `lib/i18n.ts`.
+- `lib/i18n.ts`: "Maharaja 1x1 recliner TT" removed from the header menu.
+
+### Verified
+- `npx tsc --noEmit`: clean. `eslint components/landing data lib`: clean.
+- On the running dev server: `/`, `/hi`, `/services`, both tempo traveller
+  pages, the Goa and Hindi Jyotirlinga route pages return 200 with no
+  "Maharaja", "Smart TV" or "recliner" text; both photo sections render in
+  each language; `/services/maharaja-tempo-traveller` lands on
+  `/mumbai/tempo-traveller`.
+- **Not verified:** a visual check at 320 px / desktop and Lighthouse.
+
+### Gaps
+- New: `FLEET-01` (unused old components still mention Maharaja),
+  `FLEET-02` (other fleet claims unchecked). Owner TODO 2026-12-06 (second
+  section) #1–#4.
+
+---
+
+## 2026-12-06 — Real Force Urbania photos on the tempo traveller page
+
+**Why:** the owner sent real photos of the fleet's Force Urbania to use for
+Urbania, so visitors see the actual vehicle instead of only AI artwork.
+
+**Scope:** `/mumbai/tempo-traveller` and `/hi/mumbai/tempo-traveller` get a
+"Real photos / Inside our Force Urbania" gallery under the fleet cards. No
+new endpoint, input, stored data, processor or tracker.
+
+**Threat model / privacy:**
+- **Bystanders (DPDP):** one photo (close side view) showed people and their
+  reflections at a hotel porch; it was left out. The other six show no
+  recognisable person.
+- **Metadata:** the files are re-encoded WebP; the originals had no EXIF/GPS
+  and the WebPs carry none.
+- **Number plate:** the front view shows the van's commercial plate. That is
+  business, not personal data, but the owner may prefer it blurred (owner TODO).
+- Images are static imports from `assets/`, served through `next/image`; no
+  user-supplied URLs.
+
+### Added
+- `assets/fleet/urbania/` — 6 WebP photos (aisle, front, side, cabin,
+  dashboard, seat backs), 56–165 KB each, quality 74.
+- `data/fleetPhotos.ts` — photo sets with English + Hindi alt text, and
+  `mumbaiPagePhotos` (page slug → set).
+- `PhotoGallery` in `components/landing/blocks.tsx` — masonry columns that
+  keep landscape and portrait shapes; width/height from the static import
+  (no CLS), lazy-loaded (below the fold).
+- `components/landing/mumbai-keyword.tsx` renders the `#photos` section when
+  the page has a set.
+
+### Verified
+- `npx tsc --noEmit` and `eslint` on the changed files: clean.
+- `next dev`: `/mumbai/tempo-traveller` and `/hi/mumbai/tempo-traveller` render
+  the gallery with the right-language alt text; `/mumbai/car-rental` does not.
+- **Not verified:** visual check at 320 px / desktop and Lighthouse (the
+  browser extension did not respond).
+
+---
+
+## 2026-12-05 — Home page carries everything the live site shows; header dropdowns
+
+**Why:** the owner wants the new design to keep every piece of information
+the live home page (www.taxiyaa.com, `master`) shows, so search reach is not
+lost in the switch. The live header's dropdown menus come across too.
+
+**Scope:** public pages only (header and footer on every page; new sections
+on `/` and `/hi`). No new endpoint, input, stored data, processor or tracker.
+
+**Threat model:**
+- **Links:** all menu and section links are internal paths from code or
+  catalog data. The phone and WhatsApp links use the admin-managed numbers
+  through `telHref` / `whatsappHref`, the same as before. The WhatsApp
+  "Ask for this package" message uses fixed text plus a catalog title; nothing
+  comes from the URL or the visitor.
+- **External link:** one new one, the DevFoxx Labs credit, `rel="noopener"`.
+- **False claims (consumer protection, not a code risk):** the live site's
+  unconfirmed claims stay out (see "Not carried over").
+- **DPDP:** no new personal data. `DPDP-01` is unchanged.
+
+### Added
+- **Header** (`components/landing/chrome.tsx`, every public page):
+  - top bar with the badge, the services line and **both** phone numbers;
+  - desktop (≥ 1024 px) dropdowns: **Our vehicles** (9), **Services** (15)
+    and **Outstation routes** (all 12), plus About us, FAQs, Contact, the
+    Hindi switch, Call and Book a cab. The dropdowns use CSS only: hover
+    opens them, and keyboard focus (`:focus-visible`) does too. Each trigger
+    is also a link to its index page, so a tap on a touch screen still lands
+    somewhere useful;
+  - below 1024 px: the `<details>` menu, with one accordion per dropdown.
+  - Menu text lives in `ui.*.menu` / `ui.*.links` in `lib/i18n.ts`, in
+    English and Hindi.
+- **Home sections** (`components/landing/home-sections.tsx`, copy in
+  `home-more-copy.ts`, English and Hindi):
+  - all 12 services (`#services`);
+  - 8 vehicles with seats, luggage, best use and the catalog rate (inside
+    `#fleet`);
+  - the 3 pilgrimage packages (`#pilgrimage`);
+  - the cities we drive to (`#cities`);
+  - Taxiyaa vs typical cab apps (`#why`);
+  - About Taxiyaa (`#about`);
+  - 4 trip guides (`#guides`);
+  - Mumbai pickup areas and hours (`#areas`).
+- **Route cards:** category and three highlights (from `keyAttractions`),
+  plus a "See all routes" link.
+- **FAQ:** 5 more of the live site's questions (rates, Maharaja vs regular
+  TT, washroom buses, pilgrimage packages, GST invoices). The airport and
+  one-way answers were filled out. The section id is now `#faqs`, matching
+  the live `/#faqs` links.
+- **Footer:** "Designed & developed by DevFoxx Labs" credit.
+
+### Not carried over (waiting for the owner)
+- Corporate client names (TCS, Reliance, HDFC …): `LAND-01`.
+- The three named testimonials: owner-todo 2026-11-16 #3.
+- "100% verified drivers", "100% guaranteed dispatch", "2-minute dispatch",
+  GPS tracking, uniformed chauffeurs: owner-todo 2026-11-30 #4.
+- Photo gallery: waiting for real photos (owner-todo 2026-12-01 #5).
+- "56-seater" buses: the catalog says up to 52 seats, so the page says 52.
+
+### Verified
+- `pnpm typecheck`: clean. `pnpm lint`: clean. `pnpm build`: passes, and
+  `/` and `/hi` are still static.
+- Parity script against the built `/`: all 100 key terms from the live home
+  page are present. That covers both phones, the address, every vehicle,
+  route, pilgrimage temple, city and pickup area, the rates, GST and surge.
+  All 28 internal links the live page had are present. So are the anchors
+  `#about`, `#faqs`, `#contact`, `#services`, `#fleet` and `#routes`.
+- Built CSS contains the dropdown, accordion and table rules.
+- **Not verified:** a visual check at 320 / 390 / 1440 px and a Lighthouse
+  run. The browser extension was not connected in this session.
+- **Page size:** about 2,300 elements on `/`, against the live page's
+  2,490. That is above the ~1,000 guideline, so it is logged as `LAND-07`.
+  Every new section below the fold uses `cv-auto`.
+
+Feature doc: `docs/features/home-landing-page.md`.
+
+---
+
+## 2026-12-01 — Floating WhatsApp widget (tablet and desktop)
+
+**Scope:** public pages. No new endpoint, input, stored data, processor or
+tracker.
+
+**Threat model:**
+- **Number tampering / open redirect:** the link target is the first
+  admin-managed WhatsApp number and fixed message texts from `lib/i18n.ts`,
+  built with `whatsappHref` (digits only, message percent-encoded). Nothing
+  comes from the URL or the visitor.
+- **Third-party loading:** no WhatsApp script, widget SDK or embed. It is a
+  plain `wa.me` link, so nothing reaches Meta until the visitor taps a choice
+  and presses send in WhatsApp. Links use `rel="noopener noreferrer"`.
+- **DPDP:** the widget collects no personal data. Handing visitors to
+  WhatsApp is still covered by the open gap `DPDP-01` (no Privacy Notice yet
+  naming WhatsApp/Meta as a processor), which this does not change.
+
+### Added
+- `components/landing/whatsapp-widget.tsx`: a "Chat on WhatsApp" launcher at
+  the bottom right. It opens a chat card with five trip choices (airport,
+  outstation, local hire, tempo traveller/bus, something else), and each one
+  opens WhatsApp with its message filled in. Text in English and Hindi
+  (`ui.*.wa`; the Hindi is part of the draft for owner-todo #9).
+- No client JavaScript. Open, close, Esc and click-outside come from the
+  native `popover` attribute. The fade-in in `app/night-route.css` animates
+  only opacity and transform, and is off under reduced motion.
+- Mounted in `LandingPage` and `PageShell`, so it is on every public page.
+  It is hidden below `md` because phones already have WhatsApp in the bottom
+  action bar, and it does not render when no WhatsApp number is set.
+
+**Verified:** `npx tsc --noEmit` and `npx eslint components/landing
+lib/i18n.ts` clean. In headless Chromium on `localhost:3000`: at 1440 px the
+launcher opens the card, the five links point to `wa.me/<admin number>`, and
+Esc closes it. At 390 px it is hidden and the bottom bar is unchanged. I did
+not check a Hindi page in the browser, and did not take Lighthouse numbers
+(the widget adds no JS, and it is fixed-position so it causes no CLS).
+
+---
+
+## 2026-12-01 — Buttons: rounded corners instead of pills
+
+**Scope:** visual only. No new input, endpoint, data or tracker.
+
+### Changed
+- Every button and button-styled link in `components/landing/` (hero CTAs,
+  header Book + nav links + language switch, booking submit, finale and CTA
+  bands, FAQ jump chips, contact / Mumbai hub links) now uses `rounded-xl`
+  instead of `rounded-full`, matching the inputs and mobile menu.
+- Circles (step numbers, icon discs, dots, glows) and the hero badge keep
+  `rounded-full`.
+
+**Verified:** `npx eslint components/landing` clean. Not yet checked in the
+browser.
+
+---
+
+## 2026-12-01 — Hindi route pages (/hi/routes and 12 routes)
+
+**Scope:** 13 new Hindi pages. The English `/routes` and `/routes/*` pages
+now render from shared components; their visible output is unchanged, and
+they gain hreflang and the language switch.
+
+**Threat model:** static pages, no new input, endpoint or processor. The
+Hindi WhatsApp text is percent-encoded by `whatsappHref`. `/hi/routes/[slug]`
+accepts only real slugs: `getRouteBySlug` also matches ids such as
+`route1`, and the page refuses them, so there is no duplicate URL.
+
+### Added
+- `data/hi/routes.ts`: Hindi title, description, highlights, sights and
+  FAQs for all 12 routes. This is a word-for-word rendering of the English
+  fields; distance, time, fares and vehicles still come from
+  `data/routesData.ts`. It is a draft (owner-todo #9).
+- `components/landing/route-page.tsx`, the route page for both languages:
+  - Hindi copy for "plan your trip" and the four generated FAQs;
+  - Hindi seat/berth labels, vehicle types and fare words
+    ("₹2,499 फ़िक्स्ड / ₹12 प्रति km");
+  - "650 km सर्किट".
+- `components/landing/routes-index.tsx`: `/routes` and `/hi/routes`.
+- `app/hi/routes/page.tsx`, `app/hi/routes/[slug]/page.tsx` (12 pages).
+
+### Changed
+- `HI_PATHS` now includes `/routes` and the 12 routes. As a result:
+  - the footer route column, the hub and the keyword pages link Hindi to
+    Hindi;
+  - the sitemap lists 63 URLs.
+- `app/routes/page.tsx` and `app/routes/[slug]/page.tsx` are thin wrappers
+  with hreflang metadata.
+- Hindi route pages reuse the English route OG card.
+
+### Verification
+- `pnpm lint` ✅, `tsc --noEmit` ✅.
+- `NEXT_DIST_DIR=.next-verify pnpm build` ✅: 103/103 pages.
+- **All 56 bilingual pages (28 pairs, taken from the sitemap):**
+  - each page's canonical points at itself;
+  - en-IN, hi-IN and x-default point at each other;
+  - wrapper `lang` is right;
+  - each page has an `og:image`, and the JSON-LD parses;
+  - titles ≤ 60 characters, descriptions 134–160.
+- **404s:** `/hi/routes/route1`, `/hi/routes/nope` and `/routes/route1`.
+- **Links:** `/hi/mumbai` links to all 12 Hindi routes; the English home
+  page links to none.
+- **Layout:**
+  - `scrollWidth == innerWidth` at 320 and 390 px on `/hi/routes`, two Hindi
+    routes and one English route;
+  - a 1440 px screenshot of `/hi/routes/mumbai-to-shirdi-taxi`.
+- **Not verified:** a native Hindi review, real devices, Lighthouse.
+
+---
+
+## 2026-12-01 — Hindi pages (/hi): Mumbai hub, 12 service pages, FAQs, Contact
+
+**Scope:** 15 new Hindi pages with hreflang. The English pages were moved
+onto shared components, so both languages render from one code path; their
+output is unchanged apart from the hreflang links and the language switch.
+
+**Threat model:** static pages, no new input, endpoint, processor or
+tracker. The Hindi WhatsApp text is percent-encoded by `whatsappHref`, as
+before. JSON-LD goes through `JsonLd`. DPDP: no new personal data.
+
+### Added
+- `lib/i18n.ts`:
+  - `HI_PATHS`, the one list of bilingual pages;
+  - `localHref` and `languageAlternates`;
+  - the `ui` strings for en and hi;
+  - Hindi labels for the catalog vehicles, plus place names and durations.
+- **Hindi text** (drafts, owner-todo #9):
+  - `data/hi/mumbaiPages.ts`: only words; vehicles, rates, images and links
+    come from the English entry with the same slug;
+  - `data/hi/faqs.ts`.
+- **Shared page components:**
+  - `components/landing/mumbai-keyword.tsx`, `mumbai-hub.tsx`,
+    `faqs-page.tsx` and `contact-page.tsx`;
+  - the English and Hindi routes both render them.
+- **Routes:** `app/hi/mumbai`, `app/hi/mumbai/[slug]` (12 pages, unknown
+  slugs 404), `app/hi/faqs` and `app/hi/contact`.
+- **`/hi`:** 307 to `/hi/mumbai` until a Hindi home page exists.
+- **Header language switch:**
+  - "हिंदी" / "English", linking to the same page in the other language;
+  - on the home page, it opens the Hindi hub.
+- **`app/night-route.css`, `:lang(hi)` rules:**
+  - the device's Devanagari font after Inter/Archivo;
+  - no letter-spacing;
+  - 1.3 line height on headings;
+  - 700 in place of 900.
+
+### Changed
+- `SiteHeader`, `SiteFooter`, `MobileActionBar`, `PageShell` and the blocks
+  take `locale`. `PageShell` sets `lang` on its wrapper.
+- `indexablePage(path, { enPath, locale })` publishes the canonical plus
+  `en-IN`, `hi-IN` and `x-default` alternates.
+- Sitemap: 15 more URLs (50 in total), with `xhtml:link` alternates on
+  every bilingual entry.
+- Hindi pages set `og:locale` to `hi_IN` and reuse the English OG card.
+- Contact cards can shrink (`min-w-0`). The Hindi labels pushed them 2 px
+  past 320 px.
+
+### Verification
+- `pnpm lint` ✅, `tsc --noEmit` ✅.
+- `NEXT_DIST_DIR=.next-verify pnpm build` ✅: 90/90 pages.
+- **All 30 bilingual pages (15 pairs), production server:**
+  - each page's canonical points at itself;
+  - en-IN, hi-IN and x-default are correct and point at each other;
+  - wrapper `lang` matches the page;
+  - each page has an `og:image`, and the JSON-LD parses;
+  - titles ≤ 60 characters, descriptions 135–160.
+- **Routes:** `/hi` → 307 `/hi/mumbai`; `/hi/mumbai/nope`, `/hi/routes` and
+  `/hi/about` → 404.
+- **Layout:**
+  - `scrollWidth == innerWidth` at 320 and 390 px on `/hi/mumbai`,
+    `/hi/mumbai/car-rental`, `/hi/mumbai/corporate-car-rental`, `/hi/faqs`,
+    `/hi/contact` and `/contact`;
+  - screenshots of `/hi/mumbai/car-rental` at 1440 and 390 px: no clipped
+    matras, and the theme is unchanged.
+- The other edits made in the same tree during this work (`WhatsAppWidget`,
+  rounded-xl buttons) build and pass with it.
+- **Not verified:** a native Hindi review, real Android/iOS font rendering,
+  Lighthouse.
+
+---
+
+## 2026-12-01 — SEO audit fixes: domain, duplicate pages, home heading, share images, route pages
+
+**Scope:** fixes from the SEO audit. Public pages only, with no new endpoint,
+input, processor or tracker.
+
+**Threat model:**
+- **Redirects:** destinations come from a fixed map in
+  `data/serviceRedirects.ts`, never from the request, so they cannot be used
+  as an open redirect.
+- **JSON-LD:** on every page it now goes through the escaping `JsonLd`
+  (SEO-21).
+- **DPDP:** no new personal data. `DPDP-01` is unchanged.
+
+### Fixed
+- **SEO-24, domain:** `siteConfig.url` is now `https://www.taxiyaa.com`, the
+  host the live site serves. Before, canonicals, the sitemap, robots and the
+  JSON-LD pointed at `taxiyaa.com`, which 308-redirects to www.
+- **SEO-25, duplicate pages:** nine `/services/*` pages targeted the same
+  searches as `/mumbai/*` pages.
+  - `next.config.ts` `redirects()` now 308s each slug, id and alias to its
+    `/mumbai` page. Where an alias is shared, the first owner in catalog
+    order wins, as `getServiceBySlug` does.
+  - The home trip cards, the corporate and wedding links, the footer, the
+    `/services` index, the 404 page and the sitemap link to the final URLs.
+  - Aliases of the three remaining services redirect to their main slug.
+- **Home heading:** the pill above the headline is now part of the `<h1>`
+  and reads "Taxiyaa · 24/7 cab service in Mumbai", so the brand and the main
+  search phrase are in the heading. The look is unchanged; the screenshot at
+  1440 px was checked.
+- **Home title and description:**
+  - title: "Taxiyaa: 24/7 Cab Service in Mumbai & Outstation Taxi" (53);
+  - description: 150 characters (was 164 and got cut off).
+- **Share images:** `opengraph-image.tsx` added for `/mumbai`, the 12
+  `/mumbai/*` pages, `/routes`, `/services`, `/faqs`, `/about`, `/contact`
+  and `/get-a-quote`. Their `openGraph` metadata had dropped the root image.
+- **Route pages, now in the Night Route design (`PageShell` + blocks):**
+  - sections: an at-a-glance table, the fleet and fares, a "plan your trip"
+    section, sights, FAQs, other routes and related `/mumbai` pages;
+  - every fact comes from `data/routesData.ts`;
+  - four FAQs are generated from the route data (distance, fare, one-way,
+    night allowance);
+  - Trip schema now has an `Offer` with the starting fare;
+  - about 910 words per page, was about 490;
+  - JS is 178 KB gzip, was 185 KB;
+  - unknown slugs return 404.
+- **Remaining service pages:** the same design. `RouteDetail.tsx` and
+  `ServiceDetail.tsx` were deleted.
+- **Data:**
+  - "Vistara" was removed from the flight copy (it merged into Air India in 2024);
+  - a hard-coded phone number was removed from a catalog FAQ.
+
+### Added
+- `siteConfig.sameAs`: empty until the owner sends the real profile URLs
+  (owner-todo #6). The layout publishes it only when it is not empty.
+
+### Verification
+- `pnpm lint` ✅.
+- `NEXT_DIST_DIR=.next-verify pnpm build` ✅: 75/75 pages.
+- `tsc --noEmit` ✅ without the stale `.next/dev/types`.
+- **Redirects, production server:**
+  - `/services/airport-rental-car-transfer`, `/services/service2` and
+    `/services/airport-transfer` → 308 to `/mumbai/airport-taxi`;
+  - `/services/service9` → `/mumbai/tempo-traveller`;
+  - `/services/flight-booking` → 308 to `/services/flight-air-ticket-booking`;
+  - the three remaining service pages return 200, and `/services/nope` 404.
+- **All 35 sitemap URLs:**
+  - titles ≤ 60 characters;
+  - descriptions 145–160 characters;
+  - canonicals on `www.taxiyaa.com`;
+  - each page has an `og:image`.
+- **Chrome DevTools emulation:** `scrollWidth == innerWidth` at 320 and 390
+  px on the home page, two route pages and a service page.
+- **Not verified:** Lighthouse/PageSpeed, real devices, Google's Rich Results
+  Test (it needs the public URL after the deploy).
+- **Not done (logged):** Hindi pages (SEO-26), guides (SEO-27), the JS budget
+  (PERF-01), reviews and photos (owner).
+
+---
+
+## 2026-12-01 — SEO content pages: Mumbai hubs, indexes, FAQs, About, Contact, Quote
+
+**Scope:** 20 new indexable pages in the "Night Route" design, plus header,
+footer and sitemap updates.
+- **Structure:** taken from an audit of a competitor, urbancruise.in. Its 36
+  URLs are vehicle hubs, occasion pages, about, contact, FAQs and a quote page.
+- **Text:** all original. Nothing was copied, both for copyright and because
+  Google filters duplicate copy out of results.
+
+**Threat model:** static pages. No new endpoint, input or processor.
+- **Quote page:** reuses the client-only booking widget, which opens `wa.me`.
+  No personal data reaches this server (same as the landing entry).
+- **JSON-LD:** the new `JsonLd` escapes `<`, `>` and `&`, so catalog or
+  settings text cannot close the `<script>` tag. The older pages are logged as
+  `SEO-21`.
+- **Unknown slugs:** `/mumbai/*` slugs that do not exist return 404
+  (`dynamicParams = false`). Verified.
+- **DPDP:** no new personal data, tracker or purpose. `DPDP-01` is unchanged.
+
+### Added
+- **`/mumbai` city hub:**
+  - sections: services, why Taxiyaa, areas served, routes, office (NAP) and FAQ;
+  - schema: ItemList, WebPage and FAQPage.
+- **`/mumbai/[slug]`:** 12 keyword pages, from `data/mumbaiPages.ts`:
+  - slugs: car-rental, airport-taxi, outstation-cabs, tempo-traveller,
+    mini-bus, bus-rental, luxury-car-rental, wedding-car-rental,
+    corporate-car-rental, mumbai-darshan-cab, pilgrimage-tours and
+    innova-crysta-on-rent;
+  - each page has a hero, vehicles and rates (read from
+    `data/servicesData.ts`), 2–3 sections, route links, an FAQ and related
+    links;
+  - schema: Service and FAQPage.
+- **Index pages:** `/routes` and `/services`, with ItemList schema.
+- **Info pages:**
+  - `/faqs`: 21 questions in 5 groups, from `data/faqs.ts`;
+  - `/about`, `/contact` and `/get-a-quote`.
+- **Shared components:**
+  - `components/landing/page-shell.tsx`: header, visible breadcrumbs with
+    BreadcrumbList, footer and mobile bar;
+  - `components/landing/blocks.tsx`: PageHero, Section, Prose, CheckList,
+    VehicleGrid, LinkCards, FaqList, CtaRow and CtaBand.
+- **`lib/jsonld.tsx`:** `JsonLd`, `breadcrumbList`, `faqPage` and `providerRef`.
+
+### Changed
+- **Header nav:**
+  - now links to pages (Mumbai cabs, Services, Routes, FAQs, Contact) instead
+    of home-page anchors;
+  - `SiteHeader` and `MobileActionBar` take a `bookHref`: `#book` on pages
+    with the widget, otherwise `/get-a-quote`.
+- **Footer:** new "Mumbai" and "Company" columns, plus the full address (NAP).
+- **`app/sitemap.ts`:** 44 URLs, with a fixed content date instead of the
+  build time.
+- **Route and service detail pages:** breadcrumbs and back links point at
+  `/routes` and `/services`, and the fallbacks at `/contact`. This fixes
+  `SEO-06`.
+
+### Content rules followed
+- Rates, seats and models come only from the catalog.
+- No ratings, customer counts, client names, years in business, "verified"
+  or "guaranteed" claims.
+- Where the owner has given no rule (km counting, tolls, luggage,
+  breakdowns), the answer says the quote states it (owner-todo 2026-12-01 #4).
+- Not built: testimonials, careers, partner program, news (owner-todo #3).
+
+### Verification
+- `pnpm lint` ✅.
+- `NEXT_DIST_DIR=.next-verify pnpm build` ✅: 74/74 static pages (was 55).
+- `tsc --noEmit` ✅ without the stale `.next/dev/types`.
+  - `pnpm typecheck` as written fails only on those generated files.
+  - A running `next dev` generated them; the errors are not in source files.
+- **Production server, every new page:**
+  - one `<h1>` per page;
+  - titles ≤ 60 characters including the suffix;
+  - descriptions 148–160 characters;
+  - a canonical URL pointing at the page itself;
+  - the JSON-LD parses (Breadcrumb, Service, FAQPage, ItemList …);
+  - an unknown slug returns 404.
+- **Chrome DevTools emulation:**
+  - `scrollWidth == innerWidth` at 320 and 390 px on all 11 pages checked;
+  - screenshots of `/mumbai/car-rental` at 1440 and 390 px, with reduced
+    motion on.
+- **Not verified:** Lighthouse/PageSpeed, real devices, a screen-reader pass,
+  and Google's Rich Results Test (it needs a public URL).
+
+---
+
+## 2026-12-01 — Landing page redesign ("Night Route") with the generated graphics
+
+**Scope:**
+- **Changed:** the home page (`/`) only. It is a new server-rendered page in
+  `components/landing/`.
+- **Unchanged:** the route and service detail pages, the 404 page and the
+  admin panel. The old `components/HomePage.tsx` and its sections are kept
+  for now but no longer rendered (`LAND-04`).
+
+**Threat model:** the page is static and makes no new network calls.
+- **Booking form:** the one new input. It runs client-side only and opens
+  `wa.me` with the trip text, just as the old modal did. No data reaches this
+  server.
+  - Abuse case: script injection through form text → React escapes it, and
+    `whatsappHref` percent-encodes the message.
+  - Abuse case: an open redirect → the destination is the admin-managed
+    WhatsApp number, never user input.
+- **Third parties:** none. No tracker, no font CDN, no map embed (the Maps
+  link is a plain outbound link). A browser check showed requests only to
+  `localhost`.
+- **DPDP:** a notice under the submit button says what happens to the
+  details. The Privacy Notice page and consent capture are still `DPDP-01`.
+
+### Added
+- `app/night-route.css`, imported by `app/globals.css` (public entry point
+  only). It holds the theme tokens and utilities (lane dashes, checker,
+  plate, headlight, scene masks), the GymYard motion (rise, kenburns,
+  parallax, punch-in, peek-up, pop-up, jump + dot burst, two-frame loops,
+  road runner) and the pinned showcase, finale and book finale.
+  - Renamed to avoid collisions with the old components: `.reveal` →
+    `.rise-in`, `.pop-in` → `.pop-up`.
+  - `--color-accent-scene` is `#FDB204`, sampled from the corners of the
+    yellow CTA artwork.
+- `lib/fonts.ts`: the GymYard Inter and Archivo (wdth 125) trimmed WOFF2 files
+  plus the 1 KB ₹ faces, copied to `assets/fonts/`. They load only on the
+  home page.
+- `components/landing/`:
+  - `hero`: art-directed LCP still with explicit per-breakpoint preloads.
+    The booking card rides the hero edge so it never covers the art.
+  - `booking-widget`: four tabs; validation for Indian mobile numbers,
+    future dates, return date and passengers; errors linked with
+    `aria-describedby`; minimum heights so switching tabs causes no CLS.
+  - `showcase`: a pinned "Book in one message" section with an HTML WhatsApp
+    chat mockup.
+  - `finales`: "ANY TRIP. / ANY HOUR." and "READY WHEN / YOU ARE." on the
+    yellow stage.
+  - `chrome`: header, `<details>` mobile menu, a fixed mobile
+    Call/WhatsApp/Book bar, and a footer with the polishing loop.
+  - `scene`, `motion`, `content`, `icon`, `landing-page`.
+- Copy uses only catalog facts (`data/*.ts`) and owner-confirmed facts (own
+  white fleet). There are no ratings, customer counts, client names or
+  "verified drivers".
+- Graphics: the owner's 34 generated images were imported by
+  `design/tools/import_graphics.py`.
+  - Raw files went to `design/raw-scenes/`, `design/raw-cutouts/` and
+    `design/reference/` under the prompt-pack names.
+  - Web files: 19 scenes as `assets/scenes/*.webp` (≤ 1920 px, q86) and 12
+    cutouts keyed from magenta by `design/tools/make_cutout.py` (copied from
+    the GymYard kit) into `assets/cutouts/*.webp`.
+  - The approved mascot sheet is `design/reference/mascot-sheet.png`.
+
+### Changed
+- `app/page.tsx` renders `components/landing/landing-page.tsx`.
+- `next.config.ts`:
+  - `images.deviceSizes` trimmed to `[640…1920]`, since no source is wider;
+  - `distDir` from `NEXT_DIST_DIR`, so verify builds go to `.next-verify/`
+    and never overwrite a running `next dev`.
+- `.gitignore` and `eslint.config.mjs` now ignore `.next-verify/`.
+- `docs/design/GRAPHICS_PROMPTS.md`:
+  - the mascot description now matches the approved sheet (ball on the cap,
+    white shirt and black tie);
+  - the roof dome is removed from every car prompt, because the owner's
+    cars have no roof sign.
+- `docs/design/THEME.md`: marked approved, with the same mascot and roof
+  corrections.
+
+### Performance (local production build, headless Chrome)
+Throttling: 390 × 844, 4× CPU, 1.6 Mbps / 150 ms, median of the runs.
+
+| Step | Median LCP | CLS |
+| :--- | :--- | :--- |
+| First build | 2.70 s (5 runs) | 0 |
+| + explicit hero preloads, lazy logo, no blur placeholders | 2.50 s (5 runs) | 0 |
+| + `content-visibility: auto` below the fold | **2.05 s (7 runs)** | **0** |
+
+- The LCP element is the hero `<img>`. TTFB is about 150 ms locally.
+- HTML is 68 KB gzip. There are about 1,170 DOM nodes.
+- Initial JS is 189 KB gzip. That is over the 170 KB budget, but identical
+  on the old route pages, so it is the framework and shared chunks rather
+  than this page. The booking widget chunk is 15 KB (`PERF-01`).
+- This is not a Lighthouse score. A PageSpeed run on staging is still
+  owner-todo 2026-11-16 #9.
+
+### Verification
+- `pnpm typecheck` ✅ · `pnpm lint` ✅ · `NEXT_DIST_DIR=.next-verify pnpm build`
+  ✅ (55/55 pages).
+- Screenshots, scrolling viewport by viewport:
+  - widths checked: 1440 × 900, 390 × 844 and 320 × 640;
+  - reduced motion: everything visible, no pinning;
+  - `scrollWidth == innerWidth` at every width;
+  - no console errors;
+  - pinned showcase, finale and book finale checked mid-scroll.
+- Fixed during review:
+  - the booking card covered the mascot on phones;
+  - the yellow scene cut through "READY WHEN";
+  - the footer loop was positioned at the page's left edge.
+- Not verified: real-device testing, Lighthouse/PageSpeed, screen-reader
+  pass.
+
+---
+
+## 2026-12-01 — Logo prompts (wordmark + mascot + device mark)
+
+**Scope:** documentation only. No page, component, asset, schema or dependency
+change. The site keeps using the current logo.
+
+**Threat model:** none. Prompt text only, with no personal data, processor,
+endpoint or script.
+
+### Added
+
+- `docs/design/GRAPHICS_PROMPTS.md`, new section **L. Logo**:
+  - L1 is the main horizontal combination mark: a yellow squircle/pin badge,
+    a flat mascot bust from the approved mascot sheet, and the lowercase
+    "taxiyaa" wordmark whose i-dot is the yellow ball from the mascot's cap;
+  - L2 (reverse on night ink), L3 (stacked) and L4 (mark only) are edits of
+    the approved L1;
+  - notes on spelling checks, redrawing the final as a vector, and getting
+    a trademark search before the design is adopted.
+- The "AI से नहीं बनेंगी" table and the checklist now mention section L.
+
+---
+
 ## 2026-11-30 — "Night Route" design theme, graphics prompts, brand identity kit
 
 **Scope:** documentation + static brand images. No page, component, schema or

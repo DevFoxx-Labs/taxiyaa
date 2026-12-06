@@ -1,0 +1,534 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * "Night Route" theme: the redesigned landing page (docs/design/THEME.md).
+ *
+ * Imported by app/globals.css, so it is part of the public Tailwind entry
+ * point and never of the admin one. The motion and layout language comes from
+ * GymYardHQ (gymyard-landing-kit). Class names that would collide with the
+ * older public components are renamed:
+ *   - GymYard `.reveal` → `.rise-in`
+ *   - its view-timeline `.pop-in` → `.pop-up`
+ *   - its marquee → `animate-route`
+ *
+ * All of it is CSS only. It animates only transform / opacity, plus a blur on
+ * the pinned headlines as in GymYard. It switches off under
+ * prefers-reduced-motion and in browsers without scroll timelines, which show
+ * the final, static state.
+ * ═════════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local(Arial);
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+  size-adjust: 107.12%;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local(Arial);
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 98.7%;
+}
+
+@theme {
+  --color-ink: #0b0c10;
+  --color-surface: #13151b;
+  --color-card: #1a1d26;
+  --color-line: #1e222d;
+  --color-line-strong: #2a2f3d;
+  /* taxi yellow: the logo dot's exact colour */
+  --color-accent: #fbb402;
+  --color-accent-deep: #d99a00;
+  /* exact background of the flat-yellow CTA artwork (S19), sampled from its corners */
+  --color-accent-scene: #fdb204;
+  --color-plate: #fbb402;
+  --color-plate-ink: #101110;
+  --color-headlight: #fff4d6;
+  --color-muted: #94a3b8;
+  --color-go: #10b981;
+  --color-stop: #ef4444;
+
+  /* var() fallbacks so a page without the landing fonts never loses its font stack */
+  --font-body: var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo, ui-sans-serif), var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-route: route-marquee 38s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes route-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+}
+
+@utility font-wide {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+}
+
+/* Map grid behind the hero and the showcase. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Headlight glow (replaces GymYard's weight-plate rings). */
+@utility bg-headlight {
+  background: radial-gradient(
+    circle at center,
+    color-mix(in oklab, var(--color-accent) 16%, transparent) 0%,
+    color-mix(in oklab, var(--color-accent) 6%, transparent) 38%,
+    transparent 68%
+  );
+}
+
+/* Lane dashes: dividers, the runner track, the from→to connector. */
+@utility lane-dash {
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in oklab, var(--color-accent) 60%, transparent) 0 28px,
+    transparent 28px 48px
+  );
+}
+@utility lane-dash-y {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-accent) 60%, transparent) 0 6px,
+    transparent 6px 11px
+  );
+}
+
+/* Checker strip on the edges of the route marquee. */
+@utility checker {
+  background: repeating-conic-gradient(var(--color-plate-ink) 0 25%, var(--color-accent) 0 50%) 0 0 / 10px 10px;
+}
+
+/* Scene masks: artwork dissolves into the page and never reads as a box. */
+@utility scene-fade-l {
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 42%),
+    linear-gradient(to bottom, transparent 0%, #000 16%, #000 80%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+@utility scene-fade-r {
+  mask-image:
+    linear-gradient(to left, transparent 0%, #000 42%),
+    linear-gradient(to bottom, transparent 0%, #000 16%, #000 80%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+@utility scene-fade-y {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 78%, transparent 100%);
+}
+@utility scene-fade-b {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 55%, transparent 100%);
+}
+@utility scene-vignette {
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 46%, #000 52%, transparent 100%);
+}
+
+/* Below-the-fold sections: skip their layout and paint until they near the
+   viewport, so the first render of this long page stays cheap. The intrinsic
+   size is remembered once rendered ("auto"), so the scrollbar does not jump. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Root of the redesigned page. */
+.night-route {
+  font-family: var(--font-body);
+  color: #fff;
+  background: var(--color-ink);
+}
+.night-route ::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+.night-route :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ── Hindi pages (/hi/*, SEO-26) ──
+   Inter and Archivo are trimmed to Latin, so Devanagari falls through to the
+   phone's own Devanagari font: zero extra bytes, no layout shift. THEME.md
+   names Hind; self-hosting a trimmed Hind is a later step (owner-todo).
+   Latin text in these pages (phone numbers, model names) keeps Inter/Archivo.
+   Devanagari needs: no letter-spacing (it breaks the joined headline and the
+   conjuncts), more line height (matras sit above and below the line), and
+   no synthetic 900 weight on system fonts that stop at bold. */
+.night-route:lang(hi) {
+  --font-deva: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Mangal", sans-serif;
+  font-family: var(--font-inter, ui-sans-serif), var(--font-deva);
+}
+.night-route:lang(hi) .font-wide {
+  font-family: var(--font-archivo, ui-sans-serif), var(--font-deva);
+}
+.night-route:lang(hi) :is(h1, h2, h3, dt, dd, p, span, li, summary) {
+  letter-spacing: normal;
+}
+.night-route:lang(hi) :is(h1, h2, h3) {
+  line-height: 1.3;
+}
+/* Display lines inside headings and the giant finale lines carry their own
+   tight leading (0.95, 1, none), which would cut the matras off. */
+.night-route:lang(hi) :is(h1, h2, h3) span.block,
+.night-route:lang(hi) :is(.fn-line1, .fn-line2, .dl-line1, .dl-line2) {
+  line-height: 1.25;
+}
+.night-route:lang(hi) :is(.font-black, .font-bold) {
+  font-weight: 700;
+}
+
+/* ── Keyframes ── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-soft {
+  from { transform: translateY(24px); }
+  to { transform: none; }
+}
+@keyframes kenburns {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes drift {
+  from { transform: translateY(-3%) scale(1.08); }
+  to { transform: translateY(3%) scale(1.08); }
+}
+@keyframes punch-in {
+  from { opacity: 0; transform: translate(35%, 12%) scale(0.5) rotate(10deg); }
+  55% { opacity: 1; }
+  80% { transform: translate(-3%, 0) scale(1.06) rotate(-2deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes peek-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes pop-up-k {
+  from { opacity: 0; transform: translateY(20%) scale(0.6); }
+  70% { opacity: 1; transform: translateY(-4%) scale(1.05); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  12% { transform: translateY(0) scale(1.04, 0.95); }
+  45% { transform: translateY(-14%) scale(0.98, 1.03); }
+  78% { transform: translateY(0) scale(1.03, 0.97); }
+}
+/* Dot burst: quiet until the jump peaks (≈ 40–45 % of the 1.6 s cycle). */
+@keyframes burst-spark {
+  0%, 40% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) translateY(0) scale(0); }
+  43% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) translateY(calc(var(--dist) * -0.35)) scale(1.15); }
+  56% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) translateY(calc(var(--dist) * -0.9)) scale(0.9) rotate(45deg); }
+  68%, 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) translateY(calc(var(--dist) * -1.1)) scale(0) rotate(90deg); }
+}
+@keyframes burst-flash {
+  0%, 39% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  42% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  54%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+}
+@keyframes dot-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes run-across {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100vw - 5rem)); }
+}
+@keyframes run-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6%); }
+}
+@keyframes frame-a {
+  0%, 49.99% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes frame-b {
+  0%, 49.99% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes dl-sway {
+  0%, 100% { transform: translateX(-1.2%) rotate(-1.4deg); }
+  50% { transform: translateX(1.2%) rotate(1.4deg); }
+}
+
+.burst-spark,
+.burst-flash { opacity: 0; }
+/* The second animation frame is hidden unless motion is allowed. */
+.frame-b { opacity: 0; }
+.burst-flash {
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.95) 0%,
+    color-mix(in oklab, var(--color-accent) 55%, transparent) 35%,
+    transparent 70%
+  );
+}
+/* The road runner only exists where scroll timelines are supported. */
+.run-track { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+  .motion-rise-soft { animation: rise-soft 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+  .motion-kenburns { animation: kenburns 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .motion-jump { animation: jump 1.6s cubic-bezier(0.3, 0.6, 0.3, 1) infinite; transform-origin: 50% 100%; }
+  .burst-spark { animation: burst-spark 1.6s cubic-bezier(0.25, 1, 0.5, 1) infinite; animation-delay: var(--lag, 0ms); }
+  .burst-flash { animation: burst-flash 1.6s ease-out infinite; }
+  .dot-ping { animation: dot-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  .dl-sway { animation: dl-sway 2.6s ease-in-out infinite; transform-origin: 70% 100%; }
+  .frame-a { animation: frame-a var(--frame-dur, 1s) infinite; }
+  .frame-b { animation: frame-b var(--frame-dur, 1s) infinite; }
+  .motion-run-bob { animation: run-bob 0.36s ease-in-out infinite; }
+
+  @supports (animation-timeline: view()) {
+    .rise-in {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) entry calc(65% + var(--i, 0) * 6%);
+    }
+    .parallax {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    .punch-in {
+      animation: punch-in linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 42%;
+    }
+    .peek-up {
+      animation: peek-up linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+    .pop-up {
+      animation: pop-up-k linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+    .run-track { display: block; }
+    .run-progress {
+      animation: run-across linear both;
+      animation-timeline: scroll(root);
+    }
+    .run-fill {
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+      transform-origin: 0 50%;
+    }
+  }
+}
+
+/* ── Apple-style pinned sections (apple-scroll-parallax) ── */
+.showcase { view-timeline-name: --showcase; }
+.showcase-stage { perspective: 1400px; }
+.sc-chip { opacity: 0; }
+.finale { view-timeline-name: --finale; }
+.dl { view-timeline-name: --dl; }
+
+@keyframes depth-copy { to { opacity: 0; transform: translateY(-22vh) scale(0.96); } }
+@keyframes depth-card { to { transform: translateY(-12vh); } }
+@keyframes depth-bg { to { transform: translateY(8vh) scale(1.12); } }
+@keyframes sc-phone {
+  from { opacity: 0.35; transform: translateY(22%) scale(0.72) rotateX(32deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sc-glow {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes sc-mascot {
+  from { transform: translate(18%, 14%); opacity: 0; }
+  30% { opacity: 0.95; }
+  to { transform: translate(0, -6%); opacity: 0.95; }
+}
+@keyframes sc-title {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sc-in-out {
+  0% { opacity: 0; transform: translateY(48px); filter: blur(6px); }
+  22%, 78% { opacity: 1; transform: none; filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-48px); filter: blur(6px); }
+}
+@keyframes sc-in-stay {
+  0% { opacity: 0; transform: translateY(48px); filter: blur(6px); }
+  30%, 100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes sc-chip-in-out {
+  0% { opacity: 0; transform: scale(0.7) translateY(20px); }
+  22%, 78% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(0.9) translateY(-16px); }
+}
+@keyframes sc-chip-in-stay {
+  0% { opacity: 0; transform: scale(0.7) translateY(20px); }
+  30%, 100% { opacity: 1; transform: none; }
+}
+@keyframes fn-mascot {
+  from { opacity: 0; transform: translateY(45%) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fn-line1 {
+  from { opacity: 0; transform: translateX(-35%) scale(0.9); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes fn-line2 {
+  from { opacity: 0; transform: translateX(35%) scale(0.9); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes fn-logo {
+  from { opacity: 0; transform: translateY(30%) scale(0.6) rotate(-14deg); }
+  to { transform: none; }
+}
+@keyframes fn-cta {
+  from { opacity: 0; transform: translateX(30%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fn-glow {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes dl-duo {
+  from { opacity: 0; transform: translateX(-45%) rotate(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dl-scene {
+  from { opacity: 0; transform: translateX(35%) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* 1) hero depth: copy fastest, booking card slower, scene slowest */
+    .depth-copy,
+    .depth-card,
+    .depth-bg {
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .depth-copy { animation-name: depth-copy; }
+    .depth-card { animation-name: depth-card; }
+    .depth-bg { animation-name: depth-bg; transform-origin: 55% 40%; }
+
+    /* 2) pinned showcase */
+    .showcase { height: 340vh; }
+    .showcase-stage { position: sticky; top: 0; height: 100dvh; }
+    .sc-glow,
+    .sc-phone,
+    .sc-mascot,
+    .sc-title,
+    .sc-cap,
+    .sc-chip {
+      animation-timeline: --showcase;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .sc-glow { animation-name: sc-glow; animation-range: entry 40% contain 25%; }
+    .sc-phone { animation-name: sc-phone; animation-range: entry 30% contain 22%; }
+    .sc-mascot { animation-name: sc-mascot; animation-range: entry 60% exit 0%; }
+    .sc-title { animation-name: sc-title; animation-range: entry 50% contain 8%; }
+    .sc-caps { position: relative; height: 11rem; }
+    .sc-cap {
+      position: absolute;
+      inset: 0 0 auto 0;
+      animation-name: sc-in-out;
+      animation-range: contain calc(14% + var(--n) * 28%) contain calc(42% + var(--n) * 28%);
+    }
+    .sc-cap:last-child { animation-name: sc-in-stay; animation-range: contain 70% contain 90%; }
+    .sc-chip {
+      animation-name: sc-chip-in-out;
+      animation-range: contain calc(16% + var(--n) * 28%) contain calc(42% + var(--n) * 28%);
+    }
+    .sc-chip:last-of-type { animation-name: sc-chip-in-stay; animation-range: contain 72% contain 90%; }
+
+    /* 3) finale: ANY TRIP. / ANY HOUR. */
+    .finale { height: 280vh; }
+    .finale-stage { position: sticky; top: 0; }
+    .fn-mascot,
+    .fn-line1,
+    .fn-line2,
+    .fn-logo,
+    .fn-cta,
+    .fn-glow {
+      animation-timeline: --finale;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .fn-glow { animation-name: fn-glow; animation-range: entry 30% contain 20%; }
+    .fn-mascot { animation-name: fn-mascot; animation-range: entry 35% contain 25%; }
+    .fn-line1 { animation-name: fn-line1; animation-range: entry 70% contain 35%; }
+    .fn-line2 { animation-name: fn-line2; animation-range: contain 20% contain 50%; }
+    .fn-logo { animation-name: fn-logo; animation-range: contain 35% contain 62%; }
+    .fn-cta { animation-name: fn-cta; animation-range: contain 45% contain 72%; }
+
+    /* 4) book finale on the yellow stage */
+    .dl { height: 260vh; }
+    .dl-stage { position: sticky; top: 0; }
+    .dl-line1,
+    .dl-line2,
+    .dl-duo,
+    .dl-scene,
+    .dl-cta {
+      animation-timeline: --dl;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .dl-line1 { animation-name: fn-line1; animation-range: entry 55% contain 25%; }
+    .dl-scene { animation-name: dl-scene; animation-range: entry 45% contain 25%; }
+    .dl-duo { animation-name: dl-duo; animation-range: contain 10% contain 40%; }
+    .dl-line2 { animation-name: fn-line2; animation-range: contain 20% contain 50%; }
+    .dl-cta { animation-name: fn-cta; animation-range: contain 40% contain 65%; }
+  }
+}
+
+/* No scroll timelines or reduced motion: everything visible, no pinning. */
+@media (prefers-reduced-motion: reduce) {
+  .sc-chip { opacity: 1; }
+}
+
+/* WhatsApp widget (components/landing/whatsapp-widget.tsx): the native
+   popover fades and rises in. Only opacity/transform animate; reduced
+   motion gets the card with no movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .wa-pop {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transform-origin: bottom right;
+    transition:
+      opacity 0.18s ease-out,
+      transform 0.18s ease-out,
+      overlay 0.18s allow-discrete,
+      display 0.18s allow-discrete;
+  }
+  .wa-pop:popover-open {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .wa-pop:popover-open {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+}

@@ -1,6 +1,31 @@
 import type { NextConfig } from "next";
+import { serviceRedirects } from "./data/serviceRedirects";
+import { servicesData } from "./data/servicesData";
+
+/**
+ * 308s for the /services pages merged into /mumbai pages, including every old
+ * alias URL (`/services/service2`, `/services/airport-transfer` ...), so links
+ * and rankings the old URLs earned carry over (SEO-25).
+ */
+function mergedServiceRedirects() {
+  // Some ids and aliases repeat across services (e.g. "service9"). Walk the
+  // catalog in the same order getServiceBySlug() does and let the first owner
+  // of a key decide, so an old URL lands where it used to resolve.
+  const owner = new Map<string, string>();
+  for (const service of servicesData) {
+    for (const key of [service.slug, service.id, ...service.aliases].map((s) => s.toLowerCase())) {
+      if (!owner.has(key)) owner.set(key, service.slug);
+    }
+  }
+  return [...owner]
+    .filter(([, slug]) => serviceRedirects[slug])
+    .map(([key, slug]) => ({ source: `/services/${key}`, destination: serviceRedirects[slug], permanent: true }));
+}
 
 const nextConfig: NextConfig = {
+  // Verification builds go to their own folder (NEXT_DIST_DIR=.next-verify) so
+  // they never overwrite the `.next` folder a running `next dev` is serving.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
@@ -15,7 +40,15 @@ const nextConfig: NextConfig = {
     // Next 16 only serves qualities on this allow-list (default [75]). 70 is for
     // the full-bleed hero slides, where the extra compression is invisible.
     qualities: [70, 75],
+    // No source image is wider than 1920 px, so larger srcset widths would only
+    // repeat in every image's HTML (web-performance §6b).
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     minimumCacheTTL: 2592000,
+  },
+  async redirects() {
+    return [
+      ...mergedServiceRedirects(),
+    ];
   },
   async headers() {
     return [

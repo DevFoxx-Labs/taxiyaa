@@ -95,13 +95,13 @@ export const servicesData: ServiceItem[] = [
     subtitle: "Spacious Group Mobility for Events, Pilgrimages & Tours",
     badge: "Group Travel",
     description: "Spacious 12, 17 & 26-seater luxury Tempo Travellers and mini-coaches for family events, corporate trips, and pilgrimage tours.",
-    longDescription: "Traveling in a group is seamless with Taxiyaa. We offer modern 12, 17, and 26-seater AC Tempo Travellers and executive buses fitted with push-back reclining seats, high-power air conditioning, entertainment systems, and generous luggage bays.",
+    longDescription: "Traveling in a group is seamless with Taxiyaa. We offer modern 12, 17, and 26-seater AC Tempo Travellers and executive buses with comfortable seats and seat belts, air conditioning, overhead luggage racks and window curtains.",
     heroImage: "/images/fleet/maharaja_traveller.jpg",
     keyFeatures: [
       "12 / 17 / 26 Seater AC Luxury Tempo Travellers",
-      "Ergonomic Push-back Reclining Seats & High Legroom",
+      "Comfortable Leatherette Seats with Seat Belts",
       "Ample Overhead Storage & Deep Boot Bays",
-      "HD Audio-Visual Entertainment & Mobile Charging Outlets",
+      "AC Roof Vents, LED Cabin Lights & Window Curtains",
       "Specialized Pilgrimage Tour Packages (Ashtavinayak, Shirdi, Trimbakeshwar)",
     ],
     benefits: [
@@ -121,33 +121,32 @@ export const servicesData: ServiceItem[] = [
   },
   {
     id: "service4",
+    // Slug kept so the old /services URL and its aliases still redirect.
+    // The Maharaja 1x1 traveller was removed on 2026-12-06: not in the fleet.
     slug: "maharaja-tempo-traveller-force-urbania",
     aliases: ["service9", "maharaja-tempo-traveller", "force-urbania"],
-    title: "Maharaja Tempo Traveller & Force Urbania",
-    subtitle: "VIP 1x1 Plush Recliner Vans & Luxury Executive Vans",
-    badge: "VIP Luxury Van",
-    description: "Ultra-luxury Force Urbania and 1x1 Maharaja Tempo Travellers featuring individual recliner seats, Smart TV, ambient lighting, and individual AC.",
-    longDescription: "Experience first-class road travel with Taxiyaa's Maharaja Tempo Traveller and Force Urbania rental fleet. Designed for VIP corporate delegations, celebrity movement, luxury weddings, and premium family getaways, these vehicles feature 1x1 extra-wide Maharaja recliners with individual armrests, ambient LED mood lighting, Smart LED TVs, onboard Wi-Fi, and individual climate control vents.",
-    heroImage: "/images/fleet/maharaja_traveller.jpg",
+    title: "Force Urbania Van",
+    subtitle: "Modern AC Van for Groups, Weddings & Corporate Trips",
+    badge: "Premium Van",
+    description: "Force Urbania van with a driver: a modern, quieter AC van with a car-like ride for family trips, weddings and corporate groups.",
+    longDescription: "The Force Urbania is a newer, quieter van with a car-like ride. Ours has AC, comfortable seats with seat belts, window curtains, bottle holders and grab handles on every seat, and a music system up front. It suits corporate groups, wedding guests and families on long drives.",
+    heroImage: "/images/fleet/force_urbania.jpg",
     keyFeatures: [
-      "Exclusive 1x1 Maharaja Plush Leather Recliners",
-      "Force Urbania Monocoque Vans (10, 13 & 17 Seater)",
-      "Smart LED TV, Premium Audio & Individual Charging Ports",
-      "Ambient Sky-LED Lighting & Air Suspension Comfort",
-      "Air-conditioned Luggage Bay & Onboard Refreshment Space",
+      "Modern Force Urbania van with a smooth, car-like ride",
+      "AC cabin with window curtains",
+      "Seat belts, bottle holders and grab handles at every seat",
+      "Music system up front",
     ],
     benefits: [
-      "First-class cabin comfort comparable to luxury airline seating",
-      "Smooth, vibration-free ride on long expressways and hill stations",
-      "Ideal for VIP clients, destination weddings, and corporate leadership trips",
+      "Keeps a group together in one comfortable vehicle",
+      "Quieter and smoother than a regular van on long drives",
+      "Good for corporate groups, wedding guests and family trips",
     ],
     recommendedVehicles: [
-      { name: "Maharaja Tempo Traveller (9/12 Seater)", type: "1x1 VIP Recliner", capacity: "9-12 Seats", price: "₹25/km" },
-      { name: "Force Urbania Executive (10/13 Seater)", type: "Luxury Monocoque Van", capacity: "10-13 Seats", price: "₹28/km" },
-      { name: "Force Urbania Grand (17 Seater)", type: "VIP Luxury Coach", capacity: "17 Seats", price: "₹32/km" },
+      { name: "Force Urbania Executive (10/13 Seater)", type: "Premium Van", capacity: "10-13 Seats", price: "₹28/km" },
+      { name: "Force Urbania Grand (17 Seater)", type: "Premium Van", capacity: "17 Seats", price: "₹32/km" },
     ],
     faqs: [
-      { question: "What is the difference between regular and Maharaja Tempo Travellers?", answer: "Regular Tempo Travellers feature 2x2 seating, whereas Maharaja Tempo Travellers feature 1x1 extra-wide individual plush recliners with legrests, ambient lighting, and superior audio-video systems." },
       { question: "Is Force Urbania available for outstation trips from Mumbai?", answer: "Yes! Force Urbania is available for intercity travel to Pune, Mahabaleshwar, Goa, Gujarat, and pilgrimage circuits." },
     ]
   },
@@ -252,7 +251,7 @@ export const servicesData: ServiceItem[] = [
     subtitle: "Domestic & International Air Ticket Reservations",
     badge: "Travel Assistance",
     description: "Instant domestic & international air ticket booking support with discounted corporate fares and airport cab bundles.",
-    longDescription: "Simplify your air travel with Taxiyaa's ticketing desk. We assist individual travelers, families, and corporate delegations with booking domestic flights (IndiGo, Air India, Vistara, Akasa) and international routes at competitive prices.",
+    longDescription: "Simplify your air travel with Taxiyaa's ticketing desk. We assist individual travelers, families, and corporate delegations with booking domestic flights (IndiGo, Air India, Akasa Air and others) and international routes at competitive prices.",
     heroImage: "/images/flight_booking.jpg",
     keyFeatures: [
       "Domestic & International Flight Reservations",
@@ -389,7 +388,7 @@ export const servicesData: ServiceItem[] = [
       { name: "Innova Crysta / Ertiga", type: "Custom Tour Vehicle", capacity: "6-7 Seats", price: "Custom Quote" },
     ],
     faqs: [
-      { question: "How do I request a custom travel package from Taxiyaa?", answer: "Simply call +91 8808527577 or click the WhatsApp Booking button to send your custom itinerary details." },
+      { question: "How do I request a custom travel package from Taxiyaa?", answer: "Call us or send your custom itinerary on WhatsApp, with the places, dates and number of travellers, and we reply with a plan and a quote." },
     ]
   }
 ];

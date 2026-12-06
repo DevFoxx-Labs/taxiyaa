@@ -156,7 +156,7 @@ export const routesData: RouteItem[] = [
     keyAttractions: ["Panjim Casino Hub", "Baga & Calangute Beaches", "Dudsagar Waterfalls", "Old Goa Churches"],
     recommendedFleet: [
       { vehicle: "Innova Crysta", type: "Luxury SUV (7 Seats)", fare: "₹11,999" },
-      { vehicle: "Force Urbania / Maharaja TT", type: "VIP Luxury Van (13 Seats)", fare: "₹16,999" },
+      { vehicle: "Force Urbania", type: "Premium Van (13 Seats)", fare: "₹16,999" },
       { vehicle: "Luxury Volvo / Sleeper Bus", type: "Coach (32 Berths)", fare: "Custom Package" },
     ],
     faqs: [
@@ -300,7 +300,7 @@ export const routesData: RouteItem[] = [
     keyAttractions: ["Trimbakeshwar Temple", "Bhimashankar Wildlife Sanctuary", "Grishneshwar Temple", "Ellora Caves"],
     recommendedFleet: [
       { vehicle: "Innova Crysta", type: "Luxury SUV (7 Seats)", fare: "Custom Package" },
-      { vehicle: "Maharaja Tempo Traveller", type: "1x1 VIP Recliner (12 Seats)", fare: "Custom Package" },
+      { vehicle: "Tempo Traveller", type: "Group Minibus (17 Seats)", fare: "Custom Package" },
     ],
     faqs: [
       { question: "Can we add Shirdi and Shanisingnapur to the Jyotirlinga tour?", answer: "Yes! We can customize the itinerary to include Shirdi Sai Baba and Shanisingnapur along with the 3 Jyotirlingas." },
