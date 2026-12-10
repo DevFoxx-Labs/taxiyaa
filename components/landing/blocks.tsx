@@ -216,7 +216,8 @@ export function PhotoGallery({ photos }: { photos: { image: StaticImageData; alt
   );
 }
 
-export type LinkCard = { href: string; title: string; body?: string; meta?: string };
+/** `id` is the React key; set it when two cards can share an `href` (e.g. merged services). */
+export type LinkCard = { id?: string; href: string; title: string; body?: string; meta?: string };
 
 export function LinkCards({ items, columns = 3, locale = "en" }: { items: LinkCard[]; columns?: 2 | 3 | 4; locale?: Locale }) {
   const t = ui[locale];
@@ -224,7 +225,7 @@ export function LinkCards({ items, columns = 3, locale = "en" }: { items: LinkCa
   return (
     <ul className={`grid gap-3 sm:grid-cols-2 ${cols}`}>
       {items.map((c, i) => (
-        <li key={c.href} className="rise-in" style={{ "--i": i % 4 } as CSSProperties}>
+        <li key={c.id ?? c.href} className="rise-in" style={{ "--i": i % 4 } as CSSProperties}>
           <Link
             href={c.href}
             className="group flex h-full flex-col rounded-2xl border border-line bg-card p-5 transition hover:-translate-y-0.5 hover:border-accent/60"

@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckmarkCircle02Icon, Loading03Icon, Logout03Icon } from "@hugeicons/core-free-icons";
+import { CheckmarkCircle02Icon, Key01Icon, Loading03Icon, Logout03Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
 import { Field } from "@/components/admin/field";
@@ -11,7 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 
-import { changePasswordAction, signOutOtherSessionsAction, type PasswordState } from "./actions";
+import {
+  changePasswordAction,
+  regenerateRecoveryCodesAction,
+  signOutOtherSessionsAction,
+  type PasswordState,
+  type RecoveryCodesState,
+} from "./actions";
 
 export function ChangePasswordForm() {
   const [state, formAction, pending] = useActionState<PasswordState | undefined, FormData>(
@@ -93,6 +99,64 @@ export function ChangePasswordForm() {
           className={cn(pending && "animate-spin")}
         />
         {pending ? "Updating…" : "Update password"}
+      </Button>
+    </form>
+  );
+}
+
+export function RegenerateRecoveryCodesForm() {
+  const [state, formAction, pending] = useActionState<RecoveryCodesState | undefined, FormData>(
+    regenerateRecoveryCodesAction,
+    undefined,
+  );
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state?.codes) {
+      toast.success("New recovery codes created", { description: "The old codes no longer work." });
+      router.refresh();
+    }
+  }, [state?.codes, router]);
+
+  if (state?.codes) {
+    return (
+      <div className="space-y-3">
+        <p className="text-xs text-foreground">
+          Save these now — they will not be shown again. Each one works once.
+        </p>
+        <ul className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-muted/40 p-3 font-mono text-sm">
+          {state.codes.map((c) => (
+            <li key={c} className="text-center tracking-wider">
+              {c}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  return (
+    <form action={formAction} className="space-y-3" noValidate>
+      <Field
+        label="Current 6-digit code"
+        htmlFor="mfaCode"
+        hint="From your authenticator app, to confirm it is you"
+        error={state?.error}
+      >
+        <Input
+          id="mfaCode"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9 ]*"
+          required
+          maxLength={7}
+          className="max-w-40 font-mono tracking-[0.3em]"
+        />
+      </Field>
+      <Button type="submit" variant="outline" size="sm" disabled={pending}>
+        <Icon icon={pending ? Loading03Icon : Key01Icon} size={15} className={cn(pending && "animate-spin")} />
+        {pending ? "Creating…" : "Create new recovery codes"}
       </Button>
     </form>
   );

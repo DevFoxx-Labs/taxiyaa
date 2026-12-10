@@ -19,6 +19,12 @@ export type AuditAction =
   | "auth.login_blocked"
   | "auth.logout"
   | "auth.password_changed"
+  | "auth.mfa_challenge"
+  | "auth.mfa_failed"
+  | "auth.mfa_enrolled"
+  | "auth.recovery_code_used"
+  | "auth.recovery_codes_regenerated"
+  | "auth.mfa_reset"
   | "settings.updated"
   | "settings.asset_uploaded";
 

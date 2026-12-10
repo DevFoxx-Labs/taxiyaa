@@ -5,7 +5,9 @@ import { eq } from "drizzle-orm";
 import { recordAudit } from "@/lib/audit";
 import { hashPassword, verifyPassword } from "@/lib/auth/crypto";
 import { assertSameOrigin, requireAdmin } from "@/lib/auth/guard";
-import { revokeAllSessionsForUser } from "@/lib/auth/session";
+import { regenerateRecoveryCodes, verifyCodeForUser } from "@/lib/auth/mfa";
+import { getClientIpHash, revokeAllSessionsForUser } from "@/lib/auth/session";
+import { checkLoginThrottle, recordLoginAttempt } from "@/lib/auth/throttle";
 import { db } from "@/lib/db";
 import { adminUsers } from "@/lib/db/schema";
 import { passwordSchema } from "@/app/admin/login/schema";
@@ -85,6 +87,43 @@ export async function changePasswordAction(
   });
 
   return { ok: true };
+}
+
+export type RecoveryCodesState = { error?: string; codes?: string[] };
+
+/**
+ * Issues a new set of recovery codes (the old ones stop working). Requires a
+ * current authenticator code, so a hijacked session alone cannot mint codes
+ * that would survive the session being revoked.
+ */
+export async function regenerateRecoveryCodesAction(
+  _previous: RecoveryCodesState | undefined,
+  formData: FormData,
+): Promise<RecoveryCodesState> {
+  await assertSameOrigin();
+  const { user } = await requireAdmin();
+
+  const ipHash = await getClientIpHash();
+  const throttle = await checkLoginThrottle(user.email, ipHash);
+  if (!throttle.allowed) {
+    return { error: "Too many attempts. Try again in about 15 minutes." };
+  }
+
+  const code = String(formData.get("code") ?? "").replace(/\s/g, "").slice(0, 6);
+  if (!(await verifyCodeForUser(user.id, code))) {
+    await recordLoginAttempt(user.email, ipHash, false);
+    await recordAudit({
+      action: "auth.mfa_failed",
+      adminUserId: user.id,
+      actorEmail: user.email,
+      metadata: { purpose: "regenerate_recovery_codes" },
+    });
+    return { error: "That code is not valid. Wait for the next code and try again." };
+  }
+
+  const codes = await regenerateRecoveryCodes(user.id);
+  await recordAudit({ action: "auth.recovery_codes_regenerated", adminUserId: user.id, actorEmail: user.email });
+  return { codes };
 }
 
 export async function signOutOtherSessionsAction(): Promise<void> {

@@ -4,6 +4,7 @@
  *   pnpm admin:create --email you@taxiyaa.com --name "Your Name" [--role super_admin]
  *   pnpm admin:create --email you@taxiyaa.com --reset-password
  *   pnpm admin:create --email you@taxiyaa.com --name "…" --generate
+ *   pnpm admin:create --email you@taxiyaa.com --reset-mfa   (lost phone + codes)
  *
  * Why a CLI and not a sign-up page: a self-service registration route on an
  * admin panel is a permanent hole — anyone who finds the URL becomes an admin.
@@ -31,7 +32,7 @@ import { eq } from "drizzle-orm";
 import { passwordSchema } from "../app/admin/login/schema";
 import { hashPassword } from "../lib/auth/crypto";
 import { db, pool } from "../lib/db";
-import { adminSessions, adminUsers } from "../lib/db/schema";
+import { adminAuditLogs, adminRecoveryCodes, adminSessions, adminUsers } from "../lib/db/schema";
 
 type Args = {
   email?: string;
@@ -39,6 +40,7 @@ type Args = {
   role?: string;
   resetPassword?: boolean;
   generate?: boolean;
+  resetMfa?: boolean;
 };
 
 function parseArgs(argv: string[]): Args {
@@ -50,6 +52,7 @@ function parseArgs(argv: string[]): Args {
     else if (token === "--role") args.role = argv[++i];
     else if (token === "--reset-password") args.resetPassword = true;
     else if (token === "--generate") args.generate = true;
+    else if (token === "--reset-mfa") args.resetMfa = true;
   }
   return args;
 }
@@ -80,6 +83,37 @@ async function main(): Promise<void> {
   const email = args.email?.trim().toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("Pass a valid --email address.");
+  }
+
+  if (args.resetMfa) {
+    const target = await db
+      .select({ id: adminUsers.id })
+      .from(adminUsers)
+      .where(eq(adminUsers.email, email))
+      .limit(1);
+    if (!target[0]) throw new Error(`${email} does not exist.`);
+    const now = new Date();
+    // One transaction: the authenticator, every recovery code and every
+    // session go together, so a half-reset account cannot exist.
+    await db.transaction(async (tx) => {
+      await tx
+        .update(adminUsers)
+        .set({ totpSecretEncrypted: null, totpEnabledAt: null, totpLastStep: null })
+        .where(eq(adminUsers.id, target[0].id));
+      await tx.delete(adminRecoveryCodes).where(eq(adminRecoveryCodes.adminUserId, target[0].id));
+      await tx.update(adminSessions).set({ revokedAt: now }).where(eq(adminSessions.adminUserId, target[0].id));
+    });
+    await db.insert(adminAuditLogs).values({
+      action: "auth.mfa_reset",
+      actorEmail: "cli",
+      target: `admin_user:${target[0].id}`,
+      metadata: { via: "create-admin --reset-mfa" },
+      createdAt: now,
+    });
+    stdout.write(
+      `\n✅ Two-step sign-in reset for ${email}; all sessions revoked.\n   The next sign-in will ask to set up a new authenticator.\n\n`,
+    );
+    return;
   }
 
   const role = args.role ?? "super_admin";

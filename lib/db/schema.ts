@@ -52,9 +52,72 @@ export const adminUsers = mysqlTable(
     /** Consecutive failures since the last success — drives the lockout. */
     failedLoginCount: int("failed_login_count").notNull().default(0),
     lockedUntil: datetime("locked_until", { mode: "date" }),
+    /**
+     * TOTP shared secret, AES-256-GCM encrypted (`lib/auth/secret-box.ts`).
+     * NULL until the admin finishes enrolment; a session is never issued for
+     * an account without it (ADMIN-01).
+     */
+    totpSecretEncrypted: varchar("totp_secret_encrypted", { length: 255 }),
+    totpEnabledAt: datetime("totp_enabled_at", { mode: "date" }),
+    /** Last accepted 30-second step — a code is never accepted twice. */
+    totpLastStep: bigint("totp_last_step", { mode: "number", unsigned: true }),
     ...timestamps,
   },
   (table) => [uniqueIndex("admin_users_email_unique").on(table.email)],
+);
+
+/**
+ * One-time recovery codes for a lost authenticator. Only an HMAC of each code
+ * is stored; `used_at` is set by a conditional UPDATE so a code can be spent
+ * exactly once even under concurrent requests.
+ */
+export const adminRecoveryCodes = mysqlTable(
+  "admin_recovery_codes",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    adminUserId: bigint("admin_user_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    codeHash: varchar("code_hash", { length: 64 }).notNull(),
+    usedAt: datetime("used_at", { mode: "date" }),
+    createdAt: datetime("created_at", { mode: "date" })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("admin_recovery_codes_hash_unique").on(table.codeHash),
+    index("admin_recovery_codes_user_idx").on(table.adminUserId),
+  ],
+);
+
+/**
+ * The step between "password accepted" and "session issued". The browser holds
+ * `<id>.<secret>` in a short-lived cookie; only an HMAC of the secret is
+ * stored. A challenge is single-use and allows a fixed number of code attempts.
+ */
+export const adminMfaChallenges = mysqlTable(
+  "admin_mfa_challenges",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    adminUserId: bigint("admin_user_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    purpose: mysqlEnum("purpose", ["verify", "enroll"]).notNull(),
+    /** Enrolment only: the candidate secret, encrypted, until it is confirmed. */
+    pendingSecretEncrypted: varchar("pending_secret_encrypted", { length: 255 }),
+    attempts: int("attempts").notNull().default(0),
+    expiresAt: datetime("expires_at", { mode: "date" }).notNull(),
+    consumedAt: datetime("consumed_at", { mode: "date" }),
+    createdAt: datetime("created_at", { mode: "date" })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("admin_mfa_challenges_token_hash_unique").on(table.tokenHash),
+    index("admin_mfa_challenges_user_idx").on(table.adminUserId),
+    index("admin_mfa_challenges_expires_idx").on(table.expiresAt),
+  ],
 );
 
 export const adminSessions = mysqlTable(

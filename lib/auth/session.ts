@@ -125,6 +125,7 @@ export const getSession = cache(async (): Promise<ActiveSession | null> => {
       role: adminUsers.role,
       mustChangePassword: adminUsers.mustChangePassword,
       isActive: adminUsers.isActive,
+      totpEnabledAt: adminUsers.totpEnabledAt,
     })
     .from(adminSessions)
     .innerJoin(adminUsers, eq(adminUsers.id, adminSessions.adminUserId))
@@ -144,8 +145,9 @@ export const getSession = cache(async (): Promise<ActiveSession | null> => {
   const row = rows[0];
   if (!row) return null;
 
-  if (!row.isActive) {
-    // Account disabled while signed in — kill the session immediately.
+  if (!row.isActive || !row.totpEnabledAt) {
+    // Account disabled while signed in, or a session issued before MFA was
+    // mandatory / after an MFA reset (ADMIN-01) — kill it immediately.
     await revokeSession(row.sessionId);
     return null;
   }

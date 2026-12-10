@@ -1,0 +1,87 @@
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  EXCEPTION_IN_PAGE_ERROR (0xc0000006) at pc=0x00007ff9ff3bac6e, pid=15860, tid=7656
+#
+# JRE version: OpenJDK Runtime Environment Temurin-25.0.5.1+2 (25.0.5.1+2) (build 25.0.5.1+2-LTS)
+# Java VM: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (25.0.5.1+2-LTS, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, parallel gc, windows-amd64)
+# Problematic frame:
+# C  [ntdll.dll+0x2ac6e]
+#
+# No core dump will be written. Minidumps are not enabled by default on client versions of Windows
+#
+# If you would like to submit a bug report, please visit:
+#   https://github.com/adoptium/adoptium-support/issues
+# The crash happened outside the Java Virtual Machine in native code.
+# See problematic frame for where to report the bug.
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 --add-modules=ALL-SYSTEM --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/sun.nio.fs=ALL-UNNAMED -Declipse.application=org.eclipse.jdt.ls.core.id1 -Dosgi.bundles.defaultStartLevel=4 -Declipse.product=org.eclipse.jdt.ls.core.product -Djava.import.generatesMetadataFilesAtProjectRoot=false -Dm2e.project.cache.size=50 -DDetectVMInstallationsJob.disabled=true -Dfile.encoding=utf8 -XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx2G -Xms100m -Xlog:disable -javaagent:c:\Users\Karunendu\.vscode\extensions\redhat.java-1.59.0-win32-x64\lombok\lombok-1.18.49.jar -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=c:\Users\Karunendu\AppData\Roaming\Code\User\workspaceStorage\f8c6379e0b166ae2d7af1d167ac25f06\redhat.java -Daether.dependencyCollector.impl=bf c:\Users\Karunendu\.vscode\extensions\redhat.java-1.59.0-win32-x64\server\plugins\org.eclipse.equinox.launcher_1.8.0.v20260804-1928.jar -configuration c:\Users\Karunendu\AppData\Roaming\Code\User\globalStorage\redhat.java\1.59.0\config_win -data c:\Users\Karunendu\AppData\Roaming\Code\User\workspaceStorage\f8c6379e0b166ae2d7af1d167ac25f06\redhat.java\jdt_ws --pipe=\\.\pipe\lsp-e42b234ae99982b8c6599430db83d047-sock
+
+Host: Intel(R) Core(TM) i7-4770K CPU @ 3.50GHz, 8 cores, 31G,  Windows 11 , 64 bit Build 22621 (10.0.22621.5415)
+Time: Wed Dec  9 11:51:12 2026 India Standard Time elapsed time: 356.004998 seconds (0d 0h 5m 56s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x0000025d55c55800):  JavaThread "ForkJoinPool-3-worker-1" daemon [_thread_in_native, id=7656, stack(0x0000009367800000,0x0000009367900000) (1024K)]
+
+Stack: [0x0000009367800000,0x0000009367900000],  sp=0x00000093678fb0a8,  free space=1004k
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+C  [ntdll.dll+0x2ac6e]  (no source info available)
+
+Java frames: (J=compiled Java code, j=interpreted, Vv=VM code)
+J 577  java.io.RandomAccessFile.readBytes0([BII)I java.base@25.0.5.1 (0 bytes) @ 0x0000025d4212b6dc [0x0000025d4212b680+0x000000000000005c]
+J 6189 c2 java.util.zip.InflaterInputStream.read([BII)I java.base@25.0.5.1 (129 bytes) @ 0x0000025d422f68a8 [0x0000025d422f6180+0x0000000000000728]
+J 7146 c2 org.eclipse.osgi.storage.bundlefile.CloseableBundleFile$BundleEntryInputStream.read([BII)I (17 bytes) @ 0x0000025d42366a44 [0x0000025d42366a00+0x0000000000000044]
+J 3307 c1 org.eclipse.osgi.storage.StorageUtil.getBytes(Ljava/io/InputStream;II)[B (171 bytes) @ 0x0000025d3ab5cb64 [0x0000025d3ab5c980+0x00000000000001e4]
+J 4163 c1 org.eclipse.osgi.storage.bundlefile.BundleEntry.getBytes()[B (20 bytes) @ 0x0000025d3acd36f4 [0x0000025d3acd3500+0x00000000000001f4]
+J 8378 c1 org.eclipse.osgi.internal.loader.classpath.ClasspathManager.findClassImpl(Ljava/lang/String;Lorg/eclipse/osgi/internal/loader/classpath/ClasspathEntry;Ljava/util/List;)Ljava/lang/Class; (328 bytes) @ 0x0000025d3a8fd384 [0x0000025d3a8fb180+0x0000000000002204]
+J 8034 c2 org.eclipse.osgi.internal.loader.BundleLoader.findLocalClass(Ljava/lang/String;)Ljava/lang/Class; (159 bytes) @ 0x0000025d42428d18 [0x0000025d42427880+0x0000000000001498]
+J 6332 c2 org.eclipse.osgi.internal.loader.BundleLoader.findClass0(Ljava/lang/String;ZZ)Ljava/lang/Class; (490 bytes) @ 0x0000025d42329678 [0x0000025d42327700+0x0000000000001f78]
+J 7122 c2 org.eclipse.osgi.internal.loader.ModuleClassLoader.loadClass(Ljava/lang/String;Z)Ljava/lang/Class; (36 bytes) @ 0x0000025d42364050 [0x0000025d42363f80+0x00000000000000d0]
+J 4918 c2 java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class; java.base@25.0.5.1 (7 bytes) @ 0x0000025d4229ea3c [0x0000025d4229ea00+0x000000000000003c]
+v  ~StubRoutines::call_stub 0x0000025d41b612ed
+j  com.microsoft.java.builder.BuildStateManager.lambda$1(Lorg/eclipse/core/resources/ISaveContext;Ljava/util/ArrayList;)[Lorg/eclipse/core/runtime/IStatus;+14
+j  com.microsoft.java.builder.BuildStateManager$$Lambda+0x000000001997b230.call()Ljava/lang/Object;+12
+j  java.util.concurrent.ForkJoinTask$AdaptedInterruptibleCallable.compute()Ljava/lang/Object;+4 java.base@25.0.5.1
+j  java.util.concurrent.ForkJoinTask$InterruptibleTask.exec()Z+51 java.base@25.0.5.1
+j  java.util.concurrent.ForkJoinTask.doExec()V+10 java.base@25.0.5.1
+j  java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(Ljava/util/concurrent/ForkJoinTask;I)V+5 java.base@25.0.5.1
+j  java.util.concurrent.ForkJoinPool.runWorker(Ljava/util/concurrent/ForkJoinPool$WorkQueue;)V+364 java.base@25.0.5.1
+j  java.util.concurrent.ForkJoinWorkerThread.run()V+31 java.base@25.0.5.1
+v  ~StubRoutines::call_stub 0x0000025d41b612ed
+
+siginfo: EXCEPTION_IN_PAGE_ERROR (0xc0000006), reading address 0x0000025d368730ac
+
+
+Registers:
+RAX=0x00000000000000b8, RBX=0x00000000000001b1, RCX=0x0000025d368730ac, RDX=0x0000000000000294
+RSP=0x00000093678fb0a8, RBP=0x00000093678fb230, RSI=0x00000093678fb1e8, RDI=0x00007ff9fc9c0000
+R8 =0x0000000000000066, R9 =0x00000093678fb1e8, R10=0x0000025d3686a674, R11=0x0000025d3696a04b
+R12=0x0000000000000000, R13=0x0000000000000100, R14=0x00000093678fb310, R15=0x00007ff9fc9c0000
+RIP=0x00007ff9ff3bac6e, EFLAGS=0x0000000000010206
+
+XMM[0]=0x0000000000000000 0x0000000000000000
+XMM[1]=0x0000000000000000 0x0000000000000000
+XMM[2]=0x0000000000000000 0x0000000000000000
+XMM[3]=0x0000000000000000 0x0000000000000000
+XMM[4]=0x0000000000000000 0x0000000000000000
+XMM[5]=0x0000000000000000 0x0000000000000000
+XMM[6]=0x294fe48100acab9f 0x14e8c84188303fdf
+XMM[7]=0x0c98f5818685ba9f 0x4a319941fc018edf
+XMM[8]=0xee830681e1ddc99f 0x59db6a41e191dddf
+XMM[9]=0x000e178101b4d89f 0x34e63b4167e12cdf
+XMM[10]=0x95aaf3af498512b3 0x10eed42faaa8b33d
+XMM[11]=0x04f1d16653fbeaf1 0x5447d83344acf2b1
+XMM[12]=0x4e287d6277b80431 0x0c2342a1f93c44ca
+XMM[13]=0x0000000000000000 0x0000000000000000
+XMM[14]=0x0000000000000000 0x0000000000000000
+XMM[15]=0x0000000000000000 0x0000000000000000
+  MXCSR=0x00001fa0
+
+
+Register to memory mapping:
+
+RAX=

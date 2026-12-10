@@ -22,6 +22,18 @@ import {
   recordLoginAttempt,
   registerAccountFailure,
 } from "@/lib/auth/throttle";
+import {
+  MAX_CHALLENGE_ATTEMPTS,
+  clearChallengeCookie,
+  completeEnrolment,
+  pruneChallenges,
+  readChallenge,
+  remainingRecoveryCodes,
+  spendAttempt,
+  startChallenge,
+  verifyLoginCode,
+  verifyRecoveryCode,
+} from "@/lib/auth/mfa";
 import { db } from "@/lib/db";
 import { adminUsers } from "@/lib/db/schema";
 import { loginSchema } from "./login/schema";
@@ -96,6 +108,7 @@ export async function loginAction(
       passwordHash: adminUsers.passwordHash,
       isActive: adminUsers.isActive,
       lockedUntil: adminUsers.lockedUntil,
+      totpEnabledAt: adminUsers.totpEnabledAt,
     })
     .from(adminUsers)
     .where(eq(adminUsers.email, email))
@@ -139,16 +152,126 @@ export async function loginAction(
     return { error: GENERIC_FAILURE };
   }
 
-  await recordLoginAttempt(email, ipHash, true);
-  await clearAccountFailures(user.id);
-  await createSession(user.id);
-  await recordAudit({ action: "auth.login", adminUserId: user.id, actorEmail: email });
+  // The password is right, but that alone never yields a session (ADMIN-01).
+  // Failure counters are NOT cleared yet: wrong authenticator codes keep
+  // counting towards the same lockout until the second step succeeds.
+  await startChallenge(user.id, Boolean(user.totpEnabledAt));
+  await recordAudit({
+    action: "auth.mfa_challenge",
+    adminUserId: user.id,
+    actorEmail: email,
+    metadata: { purpose: user.totpEnabledAt ? "verify" : "enroll" },
+  });
 
   // Opportunistic housekeeping; failures here must not block the sign-in.
   void pruneExpiredSessions().catch(() => {});
   void pruneLoginAttempts().catch(() => {});
+  void pruneChallenges().catch(() => {});
 
-  redirect(safeRedirectTarget(formData.get("next")));
+  const next = safeRedirectTarget(formData.get("next"));
+  redirect(next === "/admin" ? "/admin/login/mfa" : `/admin/login/mfa?next=${encodeURIComponent(next)}`);
+}
+
+export type MfaState = {
+  error?: string;
+  /** Shown once, right after enrolment. */
+  recoveryCodes?: string[];
+  next?: string;
+};
+
+const GENERIC_CODE_FAILURE = "That code is not valid. Check the app and try again.";
+
+/**
+ * Second sign-in step: an authenticator code, a recovery code, or (first
+ * sign-in) the code that confirms a newly scanned authenticator.
+ */
+export async function mfaAction(_previous: MfaState | undefined, formData: FormData): Promise<MfaState> {
+  await assertSameOrigin();
+
+  const challenge = await readChallenge();
+  if (!challenge) {
+    await clearChallengeCookie();
+    redirect("/admin/login");
+  }
+
+  const ipHash = await getClientIpHash();
+  const throttle = await checkLoginThrottle(challenge.email, ipHash);
+  if (!throttle.allowed || lockoutRemaining(challenge.lockedUntil) > 0) {
+    await recordAudit({
+      action: "auth.login_blocked",
+      adminUserId: challenge.userId,
+      actorEmail: challenge.email,
+      metadata: { reason: "throttled", step: "mfa" },
+    });
+    await clearChallengeCookie();
+    redirect("/admin/login");
+  }
+
+  const mode = formData.get("mode") === "recovery" ? "recovery" : "totp";
+  const rawCode = String(formData.get("code") ?? "").slice(0, 32);
+  const code = mode === "totp" ? rawCode.replace(/\s/g, "") : rawCode;
+
+  // Spend the attempt first, so parallel guesses cannot exceed the limit.
+  if (!(await spendAttempt(challenge.id))) {
+    await clearChallengeCookie();
+    redirect("/admin/login");
+  }
+
+  let ok = false;
+  let recoveryCodes: string[] | undefined;
+  if (challenge.purpose === "enroll") {
+    recoveryCodes = (await completeEnrolment(challenge, code)) ?? undefined;
+    ok = Boolean(recoveryCodes);
+  } else if (mode === "recovery") {
+    ok = await verifyRecoveryCode(challenge, code);
+  } else {
+    ok = await verifyLoginCode(challenge, code);
+  }
+
+  if (!ok) {
+    await recordLoginAttempt(challenge.email, ipHash, false);
+    await registerAccountFailure(challenge.userId);
+    await recordAudit({
+      action: "auth.mfa_failed",
+      adminUserId: challenge.userId,
+      actorEmail: challenge.email,
+      metadata: { purpose: challenge.purpose, mode },
+    });
+    const left = MAX_CHALLENGE_ATTEMPTS - challenge.attempts - 1;
+    if (left <= 0) {
+      await clearChallengeCookie();
+      redirect("/admin/login");
+    }
+    return { error: `${GENERIC_CODE_FAILURE} ${left} attempt${left === 1 ? "" : "s"} left.` };
+  }
+
+  await recordLoginAttempt(challenge.email, ipHash, true);
+  await clearAccountFailures(challenge.userId);
+  await clearChallengeCookie();
+  await createSession(challenge.userId);
+
+  if (challenge.purpose === "enroll") {
+    await recordAudit({ action: "auth.mfa_enrolled", adminUserId: challenge.userId, actorEmail: challenge.email });
+  }
+  if (mode === "recovery") {
+    await recordAudit({
+      action: "auth.recovery_code_used",
+      adminUserId: challenge.userId,
+      actorEmail: challenge.email,
+      metadata: { remaining: await remainingRecoveryCodes(challenge.userId) },
+    });
+  }
+  await recordAudit({
+    action: "auth.login",
+    adminUserId: challenge.userId,
+    actorEmail: challenge.email,
+    metadata: { factor: challenge.purpose === "enroll" ? "totp_enrolment" : mode },
+  });
+
+  const next = safeRedirectTarget(formData.get("next"));
+  // After enrolment the recovery codes must be shown before leaving the page.
+  if (recoveryCodes) return { recoveryCodes, next };
+  redirect(next);
 }
 
 export async function logoutAction(): Promise<void> {

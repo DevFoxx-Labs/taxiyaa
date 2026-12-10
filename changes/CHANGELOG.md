@@ -4,6 +4,134 @@ Newest first. One entry per task. Entries are never rewritten once recorded.
 
 ---
 
+## 2026-12-10 — Fix duplicate React key in the home services grid
+
+**Why:** dev console error "two children with the same key
+`/mumbai/tempo-traveller`". Both `bus-tempo-traveller-booking` and
+`maharaja-tempo-traveller-force-urbania` redirect to that page
+(`data/serviceRedirects.ts`), and `LinkCards` keyed cards by `href`.
+
+**Scope:** `/` and `/hi` services grid. No visual or URL change; both cards stay.
+
+### Changed
+- `components/landing/blocks.tsx`: `LinkCard` gets an optional `id`, used as
+  the key (falls back to `href`).
+- `components/landing/home-sections.tsx`: `ServicesGrid` sets `id` to the
+  service slug.
+
+### Verified
+- `npx tsc --noEmit` passes. The console no longer showing the error has not
+  been checked in the browser yet.
+
+---
+
+## 2026-12-10 — Next.js 16.3.5 → 16.4.6 (security), ADMIN-14
+
+**Why:** `pnpm audit --prod` reported 19 advisories (3 critical, 4 high),
+including unauthenticated remote code execution in Image Optimization and in
+`next/og`, both used by this site.
+
+**Scope:** dependencies only; no code or behaviour change.
+
+### Changed
+- `next` and `eslint-config-next` 16.3.5 → 16.4.6 (pinned). 16.4.6 is the
+  smallest release that satisfies every advisory (highest requirement
+  `>=16.4.5`); 16.5.x was not taken because a minor bump is a separate change.
+- Lockfile: `source-map-js` 1.2.1 → 1.3.0 (inside `postcss`'s existing
+  `^1.2.1` range); `sharp` 0.35.6 comes with the new `next`.
+
+### Verified
+- `pnpm audit --prod`: **No known vulnerabilities found** (was 19).
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` (10/10): clean.
+- `pnpm build` (`NEXT_DIST_DIR=.next-verify`): passes; the route table
+  (static/SSG/dynamic per route, revalidate times) is identical to the
+  16.3.5 build.
+- Initial JS per route (gzip, from the built HTML): `/` 184.7 → 185.8 KB,
+  route/Mumbai/FAQ pages 178.7 → 179.8 KB (+1.1 KB, framework runtime).
+  Still over the 170 KB budget, as before (PERF-01).
+- `next start` smoke test: `/`, `/hi`, a route page, a Mumbai page, `/faqs`
+  → 200; OG images → `image/png`; `/sitemap.xml` → XML; old `/services/…`
+  URL → 308; `/_next/image` for a local image → 200, for an off-site URL →
+  400; `/admin` and `/admin/login/mfa` without cookies → 307 to login.
+- **Not checked:** a visual diff of the pages and a Lighthouse run.
+- Upgrade guide `upgrading/version-16.md` re-read: nothing this project uses
+  changed between 16.3 and 16.4 (proxy, async request APIs, OG params were
+  already migrated).
+
+---
+
+## 2026-12-10 — Admin MFA (TOTP + recovery codes), ADMIN-01
+
+**Why:** Phase 0 of `docs/ADMIN_CMS_PLAN.md`. Once the whole site is edited
+from `/admin`, a stolen password must not be a site takeover.
+
+**Scope:** admin sign-in, My account, CLI, schema. No public-site change.
+
+### Threat model (High tier)
+| Abuse case | Stopped by |
+| :--- | :--- |
+| Stolen / reused password | Password only issues a 5-min challenge, never a session (prevent) |
+| Guessing codes | 5 attempts per challenge, spent atomically before checking; wrong codes feed the account lockout and IP/email throttle (prevent); `auth.mfa_failed` logged (detect) |
+| Replaying a seen code | `totp_last_step` advanced with a conditional UPDATE (prevent) |
+| Reusing a recovery code | HMAC-only storage, conditional `used_at` UPDATE (prevent); `auth.recovery_code_used` (detect) |
+| Old session from before MFA | `getSession()` revokes sessions of accounts without MFA (prevent) |
+| Database dump | TOTP secret AES-256-GCM encrypted; codes and cookie secrets HMAC'd (prevent) |
+| Hijacked session mints recovery codes | Regeneration needs a current TOTP code, throttled (prevent) |
+| Lost phone | Recovery codes; `--reset-mfa` CLI revokes all sessions (recover) |
+
+### Added
+- `lib/auth/totp.ts` (RFC 6238 on `node:crypto`, no new dependency),
+  `lib/auth/secret-box.ts`, `lib/auth/mfa.ts`.
+- `/admin/login/mfa` (enrolment + verification), "Two-step sign-in" card on
+  My account, `pnpm admin:create --reset-mfa`, `pnpm test`.
+- Migration `drizzle/0001_admin_mfa.sql` (additive: tables
+  `admin_mfa_challenges`, `admin_recovery_codes`; nullable `admin_users.totp_*`).
+  Rollback: drop the two tables and the three columns.
+- `docs/features/admin-sign-in-mfa.md`; gaps ADMIN-15 … ADMIN-18.
+
+### Changed
+- `loginAction` starts a challenge instead of a session; `proxy.ts` lets
+  `/admin/login/*` through without a session cookie.
+
+### Verified
+- `pnpm test`: 10/10 pass (RFC 4226 + RFC 6238 vectors, recovery codes,
+  encryption tamper check). `pnpm typecheck` and `pnpm lint` clean.
+- Migration applied to the **local** DB (127.0.0.1/taxiyaa); tables and
+  nullable columns checked.
+- HTTP: `/admin/login/mfa` without / with a forged challenge cookie → 307 to
+  `/admin/login`; forged session cookie on `/admin` → 307.
+- **Not verified:** the full sign-in flow in a browser (extension not
+  connected) — ADMIN-15.
+- `pnpm audit --prod`: 19 advisories, all in `next` / `sharp` /
+  `source-map-js` (ADMIN-14, pre-existing); none from this change.
+
+---
+
+## 2026-12-09 — Admin CMS plan (docs only)
+
+**Why:** the owner wants every piece of visible website content, on the home
+page and the detail pages, to be editable from `/admin`, on Supabase's free
+tier, while keeping Hostinger's MySQL as an option, with hosting on Vercel.
+
+**Scope:** documents only; no code, schema or data change.
+
+### Added
+- `docs/ADMIN_CMS_PLAN.md`: content inventory, dual-database architecture
+  (one repository layer, Postgres/Supabase + MySQL/MariaDB adapters, parity
+  tests, `cms_` table prefix), Supabase free-tier budget, Vercel notes, data
+  model, home section ordering rules, publish flow, permission-based roles
+  with a separate vendor scope, threat model and phases CMS-00..41.
+
+### Changed
+- `docs/PRD.md`: decisions D8–D12, version 0.4.
+- `docs/owner-todo.md`: 2026-12-09 items (Hindi fallback, Vercel plan,
+  Hostinger Remote MySQL, Supabase project).
+
+### Threat model
+Recorded in the plan §10. Nothing is built yet, so nothing is enforced yet.
+
+---
+
 ## 2026-12-06 — Number plates blurred in fleet photos
 
 **Why:** the owner asked for the number plates to be blurred.

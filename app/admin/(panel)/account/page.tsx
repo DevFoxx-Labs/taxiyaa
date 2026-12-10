@@ -6,9 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
-import { adminSessions } from "@/lib/db/schema";
+import { remainingRecoveryCodes } from "@/lib/auth/mfa";
+import { adminSessions, adminUsers } from "@/lib/db/schema";
 
-import { ChangePasswordForm, SignOutOtherSessions } from "./account-forms";
+import { ChangePasswordForm, RegenerateRecoveryCodesForm, SignOutOtherSessions } from "./account-forms";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -32,6 +33,12 @@ export default async function AccountPage() {
     )
     .orderBy(desc(adminSessions.lastSeenAt))
     .limit(20);
+
+  const [mfaRow, remaining] = await Promise.all([
+    db.select({ enabledAt: adminUsers.totpEnabledAt }).from(adminUsers).where(eq(adminUsers.id, user.id)).limit(1),
+    remainingRecoveryCodes(user.id),
+  ]);
+  const mfa = { enabledAt: mfaRow[0]?.enabledAt ?? null, remaining };
 
   return (
     <>
@@ -88,6 +95,26 @@ export default async function AccountPage() {
                 <SignOutOtherSessions />
               </div>
             )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="mb-1 flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-foreground">Two-step sign-in</h3>
+              <Badge variant="secondary" className="shrink-0">
+                On
+              </Badge>
+            </div>
+            <p className="mb-4 text-xs text-muted-foreground">
+              Required for every admin account. Turned on{" "}
+              {mfa.enabledAt?.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" }) ??
+                "—"}
+              . {mfa.remaining} of 10 recovery codes left
+              {mfa.remaining <= 3 ? " — create a new set soon." : "."} Lost your phone and every code?
+              The owner can reset it from the server (see the sign-in feature doc).
+            </p>
+            <RegenerateRecoveryCodesForm />
           </CardContent>
         </Card>
       </div>

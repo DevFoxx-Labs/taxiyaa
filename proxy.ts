@@ -51,7 +51,9 @@ export function proxy(request: NextRequest) {
 
   if (!isAdmin) return NextResponse.next();
 
-  const isLoginRoute = pathname === "/admin/login";
+  // `/admin/login` and its second step `/admin/login/mfa` are reachable without
+  // a session cookie; the MFA page checks its own challenge cookie.
+  const isLoginRoute = pathname === "/admin/login" || pathname.startsWith("/admin/login/");
   const hasSessionCookie = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
 
   if (!hasSessionCookie && !isLoginRoute) {

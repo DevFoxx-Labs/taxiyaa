@@ -45,7 +45,8 @@ export function ServicesGrid({ locale }: { locale: Locale }) {
   const c = homeMoreCopy[locale].services;
   const items = servicesData.map((s) => {
     const text = c.items?.[s.slug] ?? { meta: s.badge, title: s.title, body: s.description };
-    return { href: localHref(serviceHref(s.slug), locale), ...text };
+    // Two Mumbai-merged services share one href, so key by slug.
+    return { id: s.slug, href: localHref(serviceHref(s.slug), locale), ...text };
   });
   return (
     <section id="services" aria-labelledby="services-title" className="cv-auto relative scroll-mt-20 py-16 md:py-24">
