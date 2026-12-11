@@ -25,6 +25,58 @@ Newest first. One entry per task. Entries are never rewritten once recorded.
 
 ---
 
+## 2026-12-11 — MFA end-to-end test; fix: recovery codes were never shown
+
+**Why:** ADMIN-15 — the MFA flow had only unit tests. The browser extension was
+still not connected, so the flow was tested by submitting the real forms the
+way a browser without JavaScript does.
+
+### Fixed (bug found by the test)
+- After enrolment the admin **never saw the recovery codes**: the action set
+  the session cookie, Next re-rendered `/admin/login/mfa`, and the page's
+  "already signed in → /admin" check redirected before the codes were shown.
+  The codes still existed in the database, but nobody could know them, so a
+  lost phone meant a CLI reset.
+- Now the action seals the codes (AES-256-GCM, bound to the admin's id) into a
+  10-minute httpOnly cookie `__Host-taxiyaa_admin_codes` and redirects to the
+  new page `/admin/login/recovery-codes`. That page shows them only with that
+  admin's session; "I have saved them" deletes the cookie.
+
+### Added
+- `app/admin/login/recovery-codes/` (page + view),
+  `acknowledgeRecoveryCodesAction`, `setRecoveryFlash` / `readRecoveryFlash` /
+  `clearRecoveryFlash` in `lib/auth/mfa.ts`.
+- `tests/e2e/admin-mfa.e2e.mts`: 27 checks against the local dev server.
+
+### Changed
+- `mfa-form.tsx`: the in-form recovery-codes view is removed (it could never
+  appear). `MfaState` no longer carries codes.
+
+### Threat model (additions)
+| Abuse case | Stopped by |
+| :--- | :--- |
+| Codes read from the browser cookie | Encrypted + authenticated, httpOnly, 10 min, deleted on acknowledge (prevent) |
+| Someone else's codes cookie replayed | Page requires a session **and** the sealed user id must match it (prevent; tested F4) |
+
+### Verified (local dev server, DB 127.0.0.1/taxiyaa)
+- E2E: **27/27 pass**. Included: wrong password; challenge ≠ session;
+  enrolment; codes page (encrypted cookie, refresh, no session, acknowledge,
+  gone afterwards); account page "10 of 10" → "9 of 10"; wrong code on
+  regenerate; replay refused; next-step code accepted; recovery code
+  (lower-case) works once; repeated wrong codes → back to password; MFA page
+  without a challenge; `--reset-mfa` revokes a live session.
+- Audit log for the test account: `auth.login` ×3, `auth.mfa_challenge` ×4,
+  `auth.mfa_failed` ×7, `auth.login_failed`, `auth.login_blocked`,
+  `auth.mfa_enrolled`, `auth.recovery_code_used`, `auth.mfa_reset`; no audit
+  row contains a code-like value.
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` (10/10): clean.
+- Three temporary `@taxiyaa.test` accounts were created and deleted; their
+  audit rows remain (append-only log).
+- **Not verified:** the JavaScript path in a real browser, parallel requests,
+  the 5-attempt limit on its own (ADMIN-15).
+
+---
+
 ## 2026-12-10 — Next.js 16.3.5 → 16.4.6 (security), ADMIN-14
 
 **Why:** `pnpm audit --prod` reported 19 advisories (3 critical, 4 high),

@@ -25,7 +25,9 @@ import {
 import {
   MAX_CHALLENGE_ATTEMPTS,
   clearChallengeCookie,
+  clearRecoveryFlash,
   completeEnrolment,
+  setRecoveryFlash,
   pruneChallenges,
   readChallenge,
   remainingRecoveryCodes,
@@ -174,9 +176,6 @@ export async function loginAction(
 
 export type MfaState = {
   error?: string;
-  /** Shown once, right after enrolment. */
-  recoveryCodes?: string[];
-  next?: string;
 };
 
 const GENERIC_CODE_FAILURE = "That code is not valid. Check the app and try again.";
@@ -269,9 +268,24 @@ export async function mfaAction(_previous: MfaState | undefined, formData: FormD
   });
 
   const next = safeRedirectTarget(formData.get("next"));
-  // After enrolment the recovery codes must be shown before leaving the page.
-  if (recoveryCodes) return { recoveryCodes, next };
+  if (recoveryCodes) {
+    // Shown once on their own page before the admin moves on (see
+    // setRecoveryFlash for why they cannot be returned from this action).
+    await setRecoveryFlash(challenge.userId, recoveryCodes);
+    redirect(
+      next === "/admin"
+        ? "/admin/login/recovery-codes"
+        : `/admin/login/recovery-codes?next=${encodeURIComponent(next)}`,
+    );
+  }
   redirect(next);
+}
+
+/** "I have saved them" on the recovery-codes page: forget the codes, move on. */
+export async function acknowledgeRecoveryCodesAction(formData: FormData): Promise<void> {
+  await assertSameOrigin();
+  await clearRecoveryFlash();
+  redirect(safeRedirectTarget(formData.get("next")));
 }
 
 export async function logoutAction(): Promise<void> {

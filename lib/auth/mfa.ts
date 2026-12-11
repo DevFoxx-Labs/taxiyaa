@@ -328,6 +328,53 @@ export async function remainingRecoveryCodes(userId: number): Promise<number> {
   return Number(rows[0]?.total ?? 0);
 }
 
+// ─── Showing fresh recovery codes once, after enrolment ──────────────────────
+//
+// The enrolment action creates the session, and setting a cookie in a Server
+// Action makes Next re-render the route — which, once signed in, moves on to
+// /admin. So the codes cannot travel in the action's return value. They are
+// sealed (AES-256-GCM, bound to the user id) into a short-lived httpOnly
+// cookie, shown on /admin/login/recovery-codes, and deleted when the admin
+// confirms they saved them.
+
+export const RECOVERY_FLASH_COOKIE = "__Host-taxiyaa_admin_codes";
+const RECOVERY_FLASH_TTL_S = 10 * 60;
+
+export async function setRecoveryFlash(userId: number, codes: string[]): Promise<void> {
+  const jar = await cookies();
+  jar.set(RECOVERY_FLASH_COOKIE, seal(JSON.stringify({ u: userId, c: codes, t: Date.now() })), {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/", // `__Host-` cookies must use path "/"
+    maxAge: RECOVERY_FLASH_TTL_S,
+  });
+}
+
+/** Codes for this user, or null if absent, expired, tampered or someone else's. */
+export async function readRecoveryFlash(userId: number): Promise<string[] | null> {
+  const raw = (await cookies()).get(RECOVERY_FLASH_COOKIE)?.value;
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(open(raw)) as { u: number; c: string[]; t: number };
+    if (data.u !== userId || Date.now() - data.t > RECOVERY_FLASH_TTL_S * 1000) return null;
+    if (!Array.isArray(data.c) || data.c.length !== RECOVERY_CODE_COUNT) return null;
+    return data.c;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearRecoveryFlash(): Promise<void> {
+  (await cookies()).set(RECOVERY_FLASH_COOKIE, "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/", // `__Host-` cookies must use path "/"
+    maxAge: 0,
+  });
+}
+
 /** Housekeeping, run opportunistically on sign-in. */
 export async function pruneChallenges(): Promise<void> {
   const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);

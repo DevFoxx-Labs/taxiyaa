@@ -31,51 +31,19 @@ type Props = {
 export function MfaForm({ purpose, setup, nextPath }: Props) {
   const [state, formAction, pending] = useActionState<MfaState | undefined, FormData>(mfaAction, undefined);
   const [mode, setMode] = useState<"totp" | "recovery">("totp");
-  const [copied, setCopied] = useState<"key" | "codes" | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  async function copy(text: string, what: "key" | "codes") {
+  async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(what);
-      setTimeout(() => setCopied(null), 2000);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard blocked: the text is on screen to copy by hand.
     }
   }
 
-  if (state?.recoveryCodes) {
-    const codes = state.recoveryCodes;
-    return (
-      <Card>
-        <CardContent className="space-y-4 pt-6">
-          <Alert>
-            <Icon icon={SecurityCheckIcon} size={16} />
-            <AlertDescription>
-              Two-step sign-in is on. Save these recovery codes now — each one works once if you
-              lose your phone. They will not be shown again.
-            </AlertDescription>
-          </Alert>
-          <ul className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-muted/40 p-3 font-mono text-sm">
-            {codes.map((c) => (
-              <li key={c} className="text-center tracking-wider">
-                {c}
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => copy(codes.join("\n"), "codes")}>
-              <Icon icon={copied === "codes" ? Tick02Icon : Copy01Icon} size={16} />
-              {copied === "codes" ? "Copied" : "Copy codes"}
-            </Button>
-            <Button asChild className="flex-1">
-              <a href={state.next ?? "/admin"}>I have saved them</a>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
+  // After enrolment the action redirects to /admin/login/recovery-codes.
   return (
     <Card>
       <CardContent className="pt-6">
@@ -107,10 +75,10 @@ export function MfaForm({ purpose, setup, nextPath }: Props) {
                     type="button"
                     variant="outline"
                     size="icon"
-                    aria-label={copied === "key" ? "Setup key copied" : "Copy setup key"}
-                    onClick={() => copy(setup.key.replace(/\s/g, ""), "key")}
+                    aria-label={copied ? "Setup key copied" : "Copy setup key"}
+                    onClick={() => copy(setup.key.replace(/\s/g, ""))}
                   >
-                    <Icon icon={copied === "key" ? Tick02Icon : Copy01Icon} size={16} />
+                    <Icon icon={copied ? Tick02Icon : Copy01Icon} size={16} />
                   </Button>
                 </div>
                 <a href={setup.uri} className="mt-2 inline-block text-xs text-primary underline underline-offset-4">
